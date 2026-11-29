@@ -9,9 +9,18 @@ class LoginRobotController extends ChangeNotifier {
   int revision = 0;
   double emailProgress = 0;
   bool passwordHidden = false;
+  bool feedbackActive = false;
+
+  void finishFeedback() {
+    if (!feedbackActive) return;
+    feedbackActive = false;
+    notifyListeners();
+  }
 
   void _react(RobotReaction value) {
     reaction = value;
+    feedbackActive =
+        value == RobotReaction.success || value == RobotReaction.failure;
     revision++;
     notifyListeners();
   }
@@ -67,6 +76,7 @@ class _LoginRobotState extends State<LoginRobot> {
   int _lastRevision = -1;
   bool _loadFailed = false;
   bool _disposing = false;
+  bool _changingReaction = false;
 
   @override
   void initState() {
@@ -89,6 +99,9 @@ class _LoginRobotState extends State<LoginRobot> {
           component.fillType = PathFillType.nonZero;
         }
       });
+      for (final fill in artboard.fills) {
+        fill.isVisible = false;
+      }
       // These are timelines verified in this asset, not Yeti state inputs.
       if (artboard.animationByName('Idle') != null) {
         _idle = rive.SimpleAnimation('Idle');
@@ -104,10 +117,12 @@ class _LoginRobotState extends State<LoginRobot> {
           entry.value,
           autoplay: false,
           onStop: () {
-            if (!_disposing &&
+            if (!_changingReaction &&
+                !_disposing &&
                 mounted &&
                 !_reactions.values.any((value) => value.isActive)) {
               _idle?.isActive = true;
+              widget.controller.finishFeedback();
             }
           },
         );
@@ -128,6 +143,7 @@ class _LoginRobotState extends State<LoginRobot> {
     final controller = widget.controller;
     if (_artboard != null && controller.revision != _lastRevision) {
       _lastRevision = controller.revision;
+      _changingReaction = true;
       for (final animation in _reactions.values) {
         animation.isActive = false;
       }
@@ -137,6 +153,7 @@ class _LoginRobotState extends State<LoginRobot> {
         selected.reset();
         selected.isActive = true;
       }
+      _changingReaction = false;
     }
     setState(() {});
   }
@@ -165,7 +182,9 @@ class _LoginRobotState extends State<LoginRobot> {
           children: [
             Positioned.fill(
               child: AnimatedSlide(
-                duration: const Duration(milliseconds: 180),
+                duration: MediaQuery.disableAnimationsOf(context)
+                    ? Duration.zero
+                    : const Duration(milliseconds: 180),
                 offset: Offset(widget.controller.emailProgress * 0.025, 0),
                 child: _artboard == null
                     ? Center(

@@ -6,6 +6,8 @@ class Videogame {
     this.consoleId,
     this.stock,
     this.category,
+    this.imageUrl,
+    this.consoleName,
   });
 
   final int gameId;
@@ -14,6 +16,8 @@ class Videogame {
   final int? consoleId;
   final int? stock;
   final String? category;
+  final String? imageUrl;
+  final String? consoleName;
 
   factory Videogame.fromJson(Map<String, dynamic> json) {
     final id = json['gameId'];
@@ -22,6 +26,8 @@ class Videogame {
     final consoleId = json['consoleId'];
     final stock = json['stock'];
     final category = json['category'];
+    final imageUrl = json['imageUrl'];
+    final consoleName = json['consoleName'];
     if (id is! int ||
         title is! String ||
         title.trim().isEmpty ||
@@ -29,7 +35,9 @@ class Videogame {
         !price.isFinite ||
         (consoleId != null && consoleId is! int) ||
         (stock != null && stock is! int) ||
-        (category != null && category is! String)) {
+        (category != null && category is! String) ||
+        (imageUrl != null && imageUrl is! String) ||
+        (consoleName != null && consoleName is! String)) {
       throw const FormatException('Contrato de videojuego inválido.');
     }
     return Videogame(
@@ -39,6 +47,8 @@ class Videogame {
       consoleId: consoleId as int?,
       stock: stock as int?,
       category: category as String?,
+      imageUrl: imageUrl as String?,
+      consoleName: consoleName as String?,
     );
   }
 }

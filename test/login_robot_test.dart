@@ -6,7 +6,8 @@ import 'package:login_rive_animation/widgets/login_robot.dart';
 import 'package:rive/rive.dart' as rive;
 
 // Rive 0.13 needs its native library for Linux rendering tests. On this host:
-// LD_PRELOAD=/tmp/robot-native/build/librive_text.so flutter test
+// python3 tool/build_rive_test_runtime.py
+// LD_PRELOAD="$PWD/.dart_tool/rive_test_native/build/librive_text.so" flutter test
 Future<void> loadRobot(WidgetTester tester) async {
   for (var i = 0; i < 100; i++) {
     if (find.byType(rive.Rive).evaluate().isNotEmpty) return;
@@ -177,8 +178,8 @@ void main() {
     final fields = find.byType(TextField);
     await tester.enterText(fields.at(0), '');
     await tester.enterText(fields.at(1), '');
-    await tester.ensureVisible(find.byType(MaterialButton));
-    await tester.tap(find.byType(MaterialButton));
+    await tester.ensureVisible(find.byKey(const ValueKey('login-submit')));
+    await tester.tap(find.byKey(const ValueKey('login-submit')));
     await tester.pump();
     expect(find.text('Completa el correo y la contraseña.'), findsOneWidget);
     expect(find.text('Email inválido'), findsNothing);

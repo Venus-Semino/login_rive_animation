@@ -152,7 +152,7 @@ void main() {
         isA<ApiException>().having(
           (e) => e.message,
           'message',
-          contains('No se pudo conectar'),
+          'Servidor no disponible',
         ),
       ),
     );

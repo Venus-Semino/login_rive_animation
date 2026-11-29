@@ -1,3 +1,6 @@
+import '../theme/app_theme.dart';
+import '../widgets/glass_components.dart';
+
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
 
@@ -87,128 +90,134 @@ class _SignUpScreenState extends State<SignUpScreen> {
   }
 
   InputDecoration _decoration(String label, {Widget? suffixIcon}) {
-    return InputDecoration(
-      labelText: label,
-      suffixIcon: suffixIcon,
-      border: OutlineInputBorder(borderRadius: BorderRadius.circular(20)),
-    );
+    return InputDecoration(labelText: label, suffixIcon: suffixIcon);
   }
 
   @override
   Widget build(BuildContext context) {
     return PopScope(
       canPop: !_loading && !_accountCreated,
-      child: Scaffold(
+      child: AppSurface(
         appBar: AppBar(title: const Text('Crear cuenta')),
         body: SafeArea(
           child: SingleChildScrollView(
             padding: const EdgeInsets.all(20),
-            child: Form(
-              key: _formKey,
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.stretch,
-                children: [
-                  const Text('Regístrate con tu correo institucional.'),
-                  const SizedBox(height: 20),
-                  TextFormField(
-                    key: const ValueKey('signup-email'),
-                    controller: _email,
-                    enabled: !_loading && !_accountCreated,
-                    keyboardType: TextInputType.emailAddress,
-                    autofillHints: const [AutofillHints.email],
-                    decoration: _decoration('Correo institucional'),
-                    validator: _validateEmail,
-                  ),
-                  const SizedBox(height: 16),
-                  TextFormField(
-                    key: const ValueKey('signup-password'),
-                    controller: _password,
-                    enabled: !_loading && !_accountCreated,
-                    obscureText: _obscure,
-                    autofillHints: const [AutofillHints.newPassword],
-                    decoration: _decoration(
-                      'Contraseña',
-                      suffixIcon: IconButton(
-                        tooltip: _obscure
-                            ? 'Mostrar contraseña'
-                            : 'Ocultar contraseña',
-                        onPressed: _loading || _accountCreated
-                            ? null
-                            : () => setState(() => _obscure = !_obscure),
-                        icon: Icon(
-                          _obscure ? Icons.visibility : Icons.visibility_off,
+            child: Center(
+              child: ConstrainedBox(
+                constraints: const BoxConstraints(maxWidth: 600),
+                child: GlassPanel(
+                  blur: true,
+                  child: Form(
+                    key: _formKey,
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.stretch,
+                      children: [
+                        const Text('Regístrate con tu correo institucional.'),
+                        const SizedBox(height: 20),
+                        TextFormField(
+                          key: const ValueKey('signup-email'),
+                          controller: _email,
+                          enabled: !_loading && !_accountCreated,
+                          keyboardType: TextInputType.emailAddress,
+                          autofillHints: const [AutofillHints.email],
+                          decoration: _decoration('Correo institucional'),
+                          validator: _validateEmail,
                         ),
-                      ),
-                    ),
-                    validator: _validatePassword,
-                  ),
-                  const SizedBox(height: 16),
-                  TextFormField(
-                    key: const ValueKey('signup-confirm-password'),
-                    controller: _confirmation,
-                    enabled: !_loading && !_accountCreated,
-                    obscureText: _obscureConfirmation,
-                    decoration: _decoration(
-                      'Confirmar contraseña',
-                      suffixIcon: IconButton(
-                        tooltip: _obscureConfirmation
-                            ? 'Mostrar confirmación'
-                            : 'Ocultar confirmación',
-                        onPressed: _loading || _accountCreated
-                            ? null
-                            : () => setState(
-                                () => _obscureConfirmation =
-                                    !_obscureConfirmation,
+                        const SizedBox(height: 16),
+                        TextFormField(
+                          key: const ValueKey('signup-password'),
+                          controller: _password,
+                          enabled: !_loading && !_accountCreated,
+                          obscureText: _obscure,
+                          autofillHints: const [AutofillHints.newPassword],
+                          decoration: _decoration(
+                            'Contraseña',
+                            suffixIcon: IconButton(
+                              tooltip: _obscure
+                                  ? 'Mostrar contraseña'
+                                  : 'Ocultar contraseña',
+                              onPressed: _loading || _accountCreated
+                                  ? null
+                                  : () => setState(() => _obscure = !_obscure),
+                              icon: Icon(
+                                _obscure
+                                    ? Icons.visibility
+                                    : Icons.visibility_off,
                               ),
-                        icon: Icon(
-                          _obscureConfirmation
-                              ? Icons.visibility
-                              : Icons.visibility_off,
-                        ),
-                      ),
-                    ),
-                    validator: (value) {
-                      if (value == null || value.isEmpty) {
-                        return 'Confirma tu contraseña.';
-                      }
-                      if (value != _password.text) {
-                        return 'Las contraseñas no coinciden.';
-                      }
-                      return null;
-                    },
-                  ),
-                  if (_error != null)
-                    Padding(
-                      padding: const EdgeInsets.symmetric(vertical: 16),
-                      child: Text(
-                        _error!,
-                        style: const TextStyle(color: Colors.red),
-                      ),
-                    ),
-                  const SizedBox(height: 20),
-                  ElevatedButton(
-                    key: const ValueKey('signup-submit'),
-                    style: ElevatedButton.styleFrom(
-                      backgroundColor: const Color.fromARGB(255, 255, 139, 45),
-                      foregroundColor: Colors.white,
-                      padding: const EdgeInsets.symmetric(vertical: 16),
-                    ),
-                    onPressed: _loading ? null : _register,
-                    child: _loading
-                        ? const SizedBox(
-                            width: 24,
-                            height: 24,
-                            child: CircularProgressIndicator(
-                              color: Colors.white,
                             ),
-                          )
-                        : Text(
-                            _accountCreated
-                                ? 'Cerrar sesión y volver al login'
-                                : 'Crear cuenta',
                           ),
+                          validator: _validatePassword,
+                        ),
+                        const SizedBox(height: 16),
+                        TextFormField(
+                          key: const ValueKey('signup-confirm-password'),
+                          controller: _confirmation,
+                          enabled: !_loading && !_accountCreated,
+                          obscureText: _obscureConfirmation,
+                          decoration: _decoration(
+                            'Confirmar contraseña',
+                            suffixIcon: IconButton(
+                              tooltip: _obscureConfirmation
+                                  ? 'Mostrar confirmación'
+                                  : 'Ocultar confirmación',
+                              onPressed: _loading || _accountCreated
+                                  ? null
+                                  : () => setState(
+                                      () => _obscureConfirmation =
+                                          !_obscureConfirmation,
+                                    ),
+                              icon: Icon(
+                                _obscureConfirmation
+                                    ? Icons.visibility
+                                    : Icons.visibility_off,
+                              ),
+                            ),
+                          ),
+                          validator: (value) {
+                            if (value == null || value.isEmpty) {
+                              return 'Confirma tu contraseña.';
+                            }
+                            if (value != _password.text) {
+                              return 'Las contraseñas no coinciden.';
+                            }
+                            return null;
+                          },
+                        ),
+                        if (_error != null)
+                          Padding(
+                            padding: const EdgeInsets.symmetric(vertical: 16),
+                            child: Text(
+                              _error!,
+                              style: const TextStyle(color: AppColors.error),
+                            ),
+                          ),
+                        const SizedBox(height: 20),
+                        ElevatedButton(
+                          key: const ValueKey('signup-submit'),
+                          style: ElevatedButton.styleFrom(
+                            backgroundColor: AppColors.accent,
+                            foregroundColor: AppColors.background,
+                            padding: const EdgeInsets.symmetric(vertical: 16),
+                          ),
+                          onPressed: _loading ? null : _register,
+                          child: _loading
+                              ? const SizedBox(
+                                  width: 24,
+                                  height: 24,
+                                  child: CircularProgressIndicator(
+                                    color: AppColors.text,
+                                  ),
+                                )
+                              : Text(
+                                  _accountCreated
+                                      ? 'Cerrar sesión y volver al login'
+                                      : 'Crear cuenta',
+                                ),
+                        ),
+                      ],
+                    ),
                   ),
-                ],
+                ),
               ),
             ),
           ),

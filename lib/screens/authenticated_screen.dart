@@ -1,3 +1,6 @@
+import '../theme/app_theme.dart';
+import '../widgets/glass_components.dart';
+
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
 
@@ -44,50 +47,54 @@ class _AuthenticatedScreenState extends State<AuthenticatedScreen> {
   Widget build(BuildContext context) {
     return PopScope(
       canPop: false,
-      child: Scaffold(
+      child: AppSurface(
         appBar: AppBar(title: const Text('Autenticación')),
         body: Center(
           child: Padding(
             padding: const EdgeInsets.all(24),
-            child: Column(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                const Icon(
-                  Icons.check_circle_outline,
-                  size: 64,
-                  color: Colors.green,
-                ),
-                const SizedBox(height: 16),
-                const Text(
-                  'Inicio de sesión exitoso',
-                  style: TextStyle(fontSize: 22),
-                ),
-                const SizedBox(height: 12),
-                const Text(
-                  'Pantalla temporal. El catálogo de videojuegos se integrará más adelante.',
-                  textAlign: TextAlign.center,
-                ),
-                if (_error != null)
-                  Padding(
-                    padding: const EdgeInsets.only(top: 16),
-                    child: Text(
-                      _error!,
-                      style: const TextStyle(color: Colors.red),
+            child: GlassPanel(
+              child: SingleChildScrollView(
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    const Icon(
+                      Icons.check_circle_outline,
+                      size: 64,
+                      color: AppColors.success,
                     ),
-                  ),
-                const SizedBox(height: 24),
-                ElevatedButton.icon(
-                  onPressed: _loading ? null : _signOut,
-                  icon: _loading
-                      ? const SizedBox(
-                          width: 20,
-                          height: 20,
-                          child: CircularProgressIndicator(),
-                        )
-                      : const Icon(Icons.logout),
-                  label: const Text('Cerrar sesión'),
+                    const SizedBox(height: 16),
+                    const Text(
+                      'Inicio de sesión exitoso',
+                      style: TextStyle(fontSize: 22),
+                    ),
+                    const SizedBox(height: 12),
+                    const Text(
+                      'Pantalla temporal. El catálogo de videojuegos se integrará más adelante.',
+                      textAlign: TextAlign.center,
+                    ),
+                    if (_error != null)
+                      Padding(
+                        padding: const EdgeInsets.only(top: 16),
+                        child: Text(
+                          _error!,
+                          style: const TextStyle(color: AppColors.error),
+                        ),
+                      ),
+                    const SizedBox(height: 24),
+                    ElevatedButton.icon(
+                      onPressed: _loading ? null : _signOut,
+                      icon: _loading
+                          ? const SizedBox(
+                              width: 20,
+                              height: 20,
+                              child: CircularProgressIndicator(),
+                            )
+                          : const Icon(Icons.logout),
+                      label: const Text('Cerrar sesión'),
+                    ),
+                  ],
                 ),
-              ],
+              ),
             ),
           ),
         ),

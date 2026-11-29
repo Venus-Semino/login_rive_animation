@@ -1,3 +1,6 @@
+import '../theme/app_theme.dart';
+import 'glass_components.dart';
+
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
 
@@ -52,8 +55,8 @@ class _PasswordResetDialogState extends State<PasswordResetDialog> {
   Widget build(BuildContext context) {
     return PopScope(
       canPop: !_loading,
-      child: AlertDialog(
-        title: Text(_confirmed ? 'Revisa tu correo' : 'Recuperar contraseña'),
+      child: GlassDialog(
+        title: _confirmed ? 'Revisa tu correo' : 'Recuperar contraseña',
         content: _confirmed
             ? const Text(
                 'Si el correo corresponde a una cuenta, recibirás instrucciones para restablecer tu contraseña.',
@@ -89,7 +92,7 @@ class _PasswordResetDialogState extends State<PasswordResetDialog> {
                           padding: const EdgeInsets.only(top: 12),
                           child: Text(
                             _error!,
-                            style: const TextStyle(color: Colors.red),
+                            style: const TextStyle(color: AppColors.error),
                           ),
                         ),
                     ],
