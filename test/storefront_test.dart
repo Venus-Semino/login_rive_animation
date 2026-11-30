@@ -52,6 +52,7 @@ Future<void> mount(
 }) async {
   await tester.pumpWidget(
     MaterialApp(
+      debugShowCheckedModeBanner: false,
       theme: venusTheme(),
       locale: const Locale('es'),
       localizationsDelegates: GlobalMaterialLocalizations.delegates,

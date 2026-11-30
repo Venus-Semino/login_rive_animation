@@ -5,6 +5,7 @@ import 'package:flutter/foundation.dart';
 import 'package:http/http.dart' as http;
 
 import '../models/catalog.dart';
+import '../models/assistant.dart';
 import '../models/checkout.dart';
 
 class ApiException implements Exception {
@@ -124,6 +125,16 @@ class ApiService {
         await _request('POST', '/purchases/simulated', attempt.toJson())
             as Map<String, dynamic>,
       );
+
+  Future<AssistantReply> askAssistant(
+    String message,
+    List<Map<String, String>> history,
+  ) async => AssistantReply.fromJson(
+    await _request('POST', '/assistant/messages', {
+      'message': message,
+      'history': history,
+    }) as Map<String, dynamic>,
+  );
 
   void dispose() => _client.close();
 }

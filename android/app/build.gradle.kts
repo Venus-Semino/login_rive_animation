@@ -7,6 +7,8 @@ plugins {
     id("dev.flutter.flutter-gradle-plugin")
 }
 
+val playTargetAbi = if (project.findProperty("target-platform")?.toString() == "android-x64") "x86_64" else "arm64-v8a"
+
 android {
     namespace = "com.example.login_rive_animation"
     compileSdk = flutter.compileSdkVersion
@@ -32,7 +34,16 @@ android {
         versionName = flutter.versionName
 
         ndk {
-            abiFilters.add("arm64-v8a")
+            abiFilters.add(playTargetAbi)
+        }
+    }
+
+    packaging {
+        jniLibs {
+            // Las bibliotecas de plugins también deben respetar la arquitectura elegida.
+            for (abi in listOf("armeabi-v7a", "arm64-v8a", "x86", "x86_64")) {
+                if (abi != playTargetAbi) excludes.add("lib/$abi/**")
+            }
         }
     }
 

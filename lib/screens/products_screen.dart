@@ -4,6 +4,8 @@ import 'package:flutter/material.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 
 import '../models/catalog.dart';
+import '../models/assistant.dart';
+import '../widgets/assistant_conversation.dart';
 import '../models/checkout.dart';
 import '../widgets/purchase_confirmation.dart';
 import '../services/api_service.dart';
@@ -45,6 +47,13 @@ class _ProductsScreenState extends State<ProductsScreen> {
   String? _error;
   int _tab = 0;
   final _deleting = <int>{};
+  late final _conversation = AssistantConversation(
+    _api,
+    onProducts: _acceptRecommendations,
+  );
+  bool _assistantAllowed = false, _chatOpen = false;
+  DateTime? _robotDown;
+  Offset? _robotPointer;
 
   @override
   void initState() {
@@ -52,12 +61,34 @@ class _ProductsScreenState extends State<ProductsScreen> {
     _load();
   }
 
+  void _acceptRecommendations(List<Game> products) {
+    if (!mounted || products.isEmpty) return;
+    final latest = {for (final game in _games) game.id: game};
+    for (final game in products) {
+      latest[game.id] = game;
+    }
+    setState(() => _games = latest.values.toList());
+    _cart.reconcile(_games);
+  }
+
   Future<void> _loadRole() async {
     try {
       final admin = await _api.canManageCatalog();
-      if (mounted) setState(() => _admin = admin);
+      if (mounted) {
+        setState(() {
+          _admin = admin;
+          _assistantAllowed = !admin;
+          if (admin) _chatOpen = false;
+        });
+      }
     } catch (_) {
-      if (mounted) setState(() => _admin = false);
+      if (mounted) {
+        setState(() {
+          _admin = false;
+          _assistantAllowed = false;
+          _chatOpen = false;
+        });
+      }
     }
   }
 
@@ -116,7 +147,10 @@ class _ProductsScreenState extends State<ProductsScreen> {
     try {
       final receipt = await _checkout.pay();
       if (receipt == null || !mounted) return;
-      setState(() => _tab = 0);
+      setState(() {
+        _tab = 0;
+        _chatOpen = false;
+      });
       unawaited(_load());
       await showDialog<void>(
         context: context,
@@ -331,7 +365,13 @@ class _ProductsScreenState extends State<ProductsScreen> {
   Widget build(BuildContext context) => ListenableBuilder(
     listenable: Listenable.merge([_cart, _checkout]),
     builder: (context, _) => PopScope(
-      canPop: !_checkout.locked,
+      canPop: !_checkout.locked && !_chatOpen,
+      onPopInvokedWithResult: (didPop, result) {
+        if (!didPop && _chatOpen) {
+          FocusScope.of(context).unfocus();
+          setState(() => _chatOpen = false);
+        }
+      },
       child: Scaffold(
         body: AmbientBackground(
           child: SafeArea(
@@ -346,7 +386,10 @@ class _ProductsScreenState extends State<ProductsScreen> {
           listenable: _cart,
           builder: (_, _) => NavigationBar(
             selectedIndex: _tab,
-            onDestinationSelected: (index) => setState(() => _tab = index),
+            onDestinationSelected: (index) {
+              FocusScope.of(context).unfocus();
+              setState(() => _tab = index);
+            },
             destinations: [
               const NavigationDestination(
                 icon: Icon(Icons.explore_outlined),
@@ -378,7 +421,111 @@ class _ProductsScreenState extends State<ProductsScreen> {
     ),
   );
 
-  Widget _catalog() {
+  Widget _catalog() => Column(
+    children: [
+      Padding(
+        padding: const EdgeInsets.fromLTRB(16, 8, 16, 0),
+        child: Row(
+          children: [
+            SizedBox(
+              width: 32,
+              child: _chatOpen
+                  ? IconButton(
+                      tooltip: 'Volver al catálogo',
+                      padding: EdgeInsets.zero,
+                      onPressed: () {
+                        FocusScope.of(context).unfocus();
+                        setState(() => _chatOpen = false);
+                      },
+                      icon: const Icon(Icons.arrow_back),
+                    )
+                  : const Icon(
+                      Icons.sports_esports,
+                      size: 22,
+                      color: venusBlue,
+                    ),
+            ),
+            Expanded(
+              child: Text(
+                _chatOpen ? 'PLAY Assistant' : 'VENUS / PLAY',
+                style: const TextStyle(
+                  fontWeight: FontWeight.w800,
+                  letterSpacing: 2,
+                  fontSize: 13,
+                ),
+              ),
+            ),
+            Listener(
+              onPointerDown: (event) {
+                _robotDown = DateTime.now();
+                _robotPointer = event.position;
+              },
+              onPointerUp: (event) {
+                final tap =
+                    _robotDown != null &&
+                    DateTime.now().difference(_robotDown!).inMilliseconds <
+                        500 &&
+                    _robotPointer != null &&
+                    (event.position - _robotPointer!).distance < 18;
+                if (tap && _assistantAllowed && !_chatOpen) {
+                  WidgetsBinding.instance.addPostFrameCallback((_) {
+                    if (mounted) setState(() => _chatOpen = true);
+                  });
+                }
+              },
+              child: Tooltip(
+                message: _assistantAllowed
+                    ? 'Abrir PLAY Assistant'
+                    : 'Mascota de VENUS / PLAY',
+                child: SizedBox(
+                  key: const ValueKey('catalog-companion'),
+                  width: 96,
+                  height: 48,
+                  child: FittedBox(
+                    fit: BoxFit.contain,
+                    child: SizedBox(
+                      width: 340,
+                      child: SwitchRobot(authRobot: _companionController),
+                    ),
+                  ),
+                ),
+              ),
+            ),
+            if (_chatOpen)
+              IconButton(
+                tooltip: 'Nueva conversación',
+                onPressed: _conversation.reset,
+                icon: const Icon(Icons.edit_square),
+              )
+            else
+              IconButton(
+                tooltip: 'Actualizar catálogo',
+                onPressed: _loading ? null : _load,
+                icon: const Icon(Icons.refresh, size: 22),
+              ),
+          ],
+        ),
+      ),
+      Expanded(
+        child: IndexedStack(
+          index: _chatOpen ? 1 : 0,
+          children: [
+            _catalogContent(),
+            AssistantConversationView(
+              conversation: _conversation,
+              cart: _cart,
+              onDetails: _details,
+              onAdd: _add,
+              resolve: (game) =>
+                  _games.where((g) => g.id == game.id).firstOrNull ?? game,
+            ),
+          ],
+        ),
+      ),
+    ],
+  );
+
+  Widget _catalogContent() {
     final games = _filter.apply(
       _games,
       _search.text,
@@ -392,47 +539,6 @@ class _ProductsScreenState extends State<ProductsScreen> {
         controller: _scroll,
         physics: const AlwaysScrollableScrollPhysics(),
         slivers: [
-          SliverPadding(
-            padding: const EdgeInsets.fromLTRB(24, 16, 16, 0),
-            sliver: SliverToBoxAdapter(
-              child: Row(
-                children: [
-                  const Icon(Icons.sports_esports, size: 22, color: venusBlue),
-                  const SizedBox(width: 8),
-                  const Expanded(
-                    child: Text(
-                      'VENUS / PLAY',
-                      style: TextStyle(
-                        fontWeight: FontWeight.w800,
-                        letterSpacing: 2,
-                        fontSize: 13,
-                      ),
-                    ),
-                  ),
-                  Tooltip(
-                    message: 'Mascota de VENUS / PLAY',
-                    child: SizedBox(
-                      key: const ValueKey('catalog-companion'),
-                      width: 96,
-                      height: 48,
-                      child: FittedBox(
-                        fit: BoxFit.contain,
-                        child: SizedBox(
-                          width: 340,
-                          child: SwitchRobot(authRobot: _companionController),
-                        ),
-                      ),
-                    ),
-                  ),
-                  IconButton(
-                    tooltip: 'Actualizar catálogo',
-                    onPressed: _loading ? null : _load,
-                    icon: const Icon(Icons.refresh, size: 22),
-                  ),
-                ],
-              ),
-            ),
-          ),
           SliverPadding(
             padding: const EdgeInsets.symmetric(horizontal: 24),
             sliver: SliverToBoxAdapter(
@@ -1025,6 +1131,7 @@ class _ProductsScreenState extends State<ProductsScreen> {
     _scroll.dispose();
     _noticeTimer?.cancel();
     _notice.dispose();
+    _conversation.dispose();
     _checkout.dispose();
     _cart.dispose();
     _companionController.dispose();
