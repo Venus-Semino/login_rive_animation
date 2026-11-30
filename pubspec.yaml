@@ -11,9 +11,6 @@ dependencies:
   firebase_core: ^5.2.0
   flutter:
     sdk: flutter
-  flutter_localizations:
-    sdk: flutter
-  google_sign_in: ^7.2.0
   http: ^1.6.0
   rive: ^0.13.20
 
@@ -25,5 +22,4 @@ dev_dependencies:
 flutter:
   uses-material-design: true
   assets:
-    - assets/Login_robot.riv
-    - assets/swich_robot.riv
+    - assets/
