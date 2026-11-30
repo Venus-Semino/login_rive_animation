@@ -5,9 +5,11 @@ import 'package:flutter/foundation.dart';
 import 'package:http/http.dart' as http;
 
 import '../models/catalog.dart';
+import '../models/checkout.dart';
 
 class ApiException implements Exception {
-  const ApiException(this.message);
+  const ApiException(this.message, {this.statusCode});
+  final int? statusCode;
   final String message;
   @override
   String toString() => message;
@@ -69,11 +71,13 @@ class ApiService {
       if (response.statusCode == 401) {
         throw const ApiException(
           'Tu sesión no fue aceptada. Vuelve a iniciar sesión.',
+          statusCode: 401,
         );
       }
       if (response.statusCode == 403) {
         throw const ApiException(
           'Tu cuenta no tiene permiso para esta operación.',
+          statusCode: 403,
         );
       }
       String message =
@@ -86,7 +90,7 @@ class ApiService {
       } on FormatException {
         /* Respuesta sin cuerpo JSON. */
       }
-      throw ApiException(message);
+      throw ApiException(message, statusCode: response.statusCode);
     }
     return response.body.isEmpty
         ? null
@@ -114,6 +118,12 @@ class ApiService {
   Future<void> deleteGame(int id) async {
     await _request('DELETE', '/videogames/$id');
   }
+
+  Future<PurchaseReceipt> purchase(CheckoutAttempt attempt) async =>
+      PurchaseReceipt.fromJson(
+        await _request('POST', '/purchases/simulated', attempt.toJson())
+            as Map<String, dynamic>,
+      );
 
   void dispose() => _client.close();
 }

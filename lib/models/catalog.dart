@@ -65,7 +65,11 @@ class CatalogFilter {
     order: order,
   );
 
-  List<Game> apply(Iterable<Game> games, String query) {
+  List<Game> apply(
+    Iterable<Game> games,
+    String query, {
+    int Function(Game)? available,
+  }) {
     final search = query.trim().toLowerCase();
     final result = games
         .where(
@@ -78,8 +82,10 @@ class CatalogFilter {
               (platformId == null || g.consoleId == platformId) &&
               (minPrice == null || g.price >= minPrice!) &&
               (maxPrice == null || g.price <= maxPrice!) &&
-              (availability != Availability.available || g.stock > 0) &&
-              (availability != Availability.unavailable || g.stock <= 0),
+              (availability != Availability.available ||
+                  (available?.call(g) ?? g.stock) > 0) &&
+              (availability != Availability.unavailable ||
+                  (available?.call(g) ?? g.stock) <= 0),
         )
         .toList();
     switch (order) {
@@ -116,26 +122,37 @@ class Cart extends ChangeNotifier {
   double get total =>
       _lines.values.fold(0, (n, line) => n + line.totalCents) / 100;
   bool get needsAttention => _lines.values.any((line) => line.needsAttention);
+  bool locked = false;
+  void setLocked(bool value) {
+    locked = value;
+    notifyListeners();
+  }
+
+  int remaining(Game game) =>
+      (available(game) - quantity(game.id)).clamp(0, 2147483647);
   int available(Game game) => _lines[game.id]?.available ?? game.stock;
   void clear() {
+    if (locked) return;
     _lines.clear();
     notifyListeners();
   }
 
   int quantity(int id) => _lines[id]?.quantity ?? 0;
   bool add(Game game) {
-    if (quantity(game.id) >= available(game)) return false;
+    if (locked || remaining(game) <= 0) return false;
     _lines.putIfAbsent(game.id, () => CartLine(game, 0)).quantity++;
     notifyListeners();
     return true;
   }
 
   void remove(int id) {
+    if (locked) return;
     _lines.remove(id);
     notifyListeners();
   }
 
   void decrease(int id) {
+    if (locked) return;
     final line = _lines[id];
     if (line == null) return;
     if (line.quantity <= 1) {

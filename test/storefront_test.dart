@@ -98,7 +98,8 @@ void main() {
       expect(tester.takeException(), isNull);
       await tester.tap(find.text('Mi cuenta'));
       await pumpUi(tester);
-      expect(find.text('CLIENTE'), findsOneWidget);
+      expect(find.text('Permisos sin verificar'), findsNothing);
+      expect(find.text('CLIENTE'), findsNothing);
       expect(find.text('Gestionar productos'), findsNothing);
       await tester.pumpWidget(const SizedBox());
     });
@@ -152,6 +153,7 @@ void main() {
     expect(find.text('Juego 2'), findsOneWidget);
     final clear = find.widgetWithText(OutlinedButton, 'Vaciar carrito');
     await tester.ensureVisible(clear);
+    await pumpUi(tester);
     await tester.tap(clear);
     await pumpUi(tester);
     await tester.tap(find.text('Cancelar'));
@@ -202,8 +204,9 @@ void main() {
     await mount(tester, api);
     await tester.tap(find.text('Mi cuenta'));
     await pumpUi(tester);
-    expect(find.text('ADMIN · Gestión de catálogo'), findsOneWidget);
-    expect(find.byTooltip('Registrar videojuego'), findsOneWidget);
+    expect(find.text('Gestionar productos'), findsOneWidget);
+    expect(find.text('Nuevo videojuego'), findsOneWidget);
+    expect(find.text('Eliminar'), findsWidgets);
     expect(tester.takeException(), isNull);
     await tester.pumpWidget(const SizedBox());
   });

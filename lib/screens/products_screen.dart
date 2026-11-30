@@ -1,7 +1,11 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 
 import '../models/catalog.dart';
+import '../models/checkout.dart';
+import '../widgets/purchase_confirmation.dart';
 import '../services/api_service.dart';
 import '../theme/venus_theme.dart';
 import '../widgets/ambient_background.dart';
@@ -16,9 +20,11 @@ class ProductsScreen extends StatefulWidget {
     this.api,
     this.accountLabel,
     this.onSignOut,
+    this.accountUser,
   });
   final ApiService? api;
   final String? accountLabel;
+  final User? accountUser;
   final Future<void> Function()? onSignOut;
   @override
   State<ProductsScreen> createState() => _ProductsScreenState();
@@ -28,43 +34,35 @@ class _ProductsScreenState extends State<ProductsScreen> {
   late final ApiService _api = widget.api ?? ApiService();
   final _cart = Cart();
   final _companionController = LoginRobotController();
-  bool _roleLoading = true;
+  late final _checkout = CheckoutCoordinator(_cart, _api);
+  final _notice = ValueNotifier<String?>(null);
+  Timer? _noticeTimer;
   final _search = TextEditingController();
   final _scroll = ScrollController();
   List<Game> _games = [];
   CatalogFilter _filter = const CatalogFilter();
   bool _loading = true, _admin = false, _signingOut = false;
-  String? _error, _roleError;
+  String? _error;
   int _tab = 0;
+  final _deleting = <int>{};
 
   @override
   void initState() {
     super.initState();
     _load();
-    _loadRole();
   }
 
   Future<void> _loadRole() async {
     try {
       final admin = await _api.canManageCatalog();
-      if (mounted) {
-        setState(() {
-          _admin = admin;
-          _roleLoading = false;
-          _roleError = null;
-        });
-      }
+      if (mounted) setState(() => _admin = admin);
     } catch (_) {
-      if (mounted) {
-        setState(() {
-          _roleLoading = false;
-          _roleError = 'No se pudo verificar el tipo de cuenta.';
-        });
-      }
+      if (mounted) setState(() => _admin = false);
     }
   }
 
   Future<void> _load() async {
+    unawaited(_loadRole());
     setState(() {
       _loading = true;
       _error = null;
@@ -88,17 +86,53 @@ class _ProductsScreenState extends State<ProductsScreen> {
   }
 
   void _message(String text) {
-    ScaffoldMessenger.of(context).hideCurrentSnackBar();
-    ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(text)));
+    ScaffoldMessenger.of(context).clearSnackBars();
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(
+        behavior: SnackBarBehavior.floating,
+        duration: const Duration(seconds: 2),
+        content: Text(text),
+      ),
+    );
   }
 
   void _add(Game game) {
     final added = _cart.add(game);
-    _message(
-      added
-          ? '${game.title} agregado al carrito'
-          : 'Ya agregaste todas las unidades disponibles.',
-    );
+    final message = _checkout.locked
+        ? 'Confirma el estado de la compra antes de modificar el carrito.'
+        : added
+        ? 'Producto agregado al carrito'
+        : 'No hay más unidades disponibles.';
+    _noticeTimer?.cancel();
+    _notice.value = message;
+    _noticeTimer = Timer(const Duration(seconds: 2), () {
+      if (mounted) _notice.value = null;
+    });
+    _message(message);
+  }
+
+  Future<void> _pay() async {
+    if (_checkout.busy) return;
+    try {
+      final receipt = await _checkout.pay();
+      if (receipt == null || !mounted) return;
+      setState(() => _tab = 0);
+      unawaited(_load());
+      await showDialog<void>(
+        context: context,
+        builder: (_) => PurchaseConfirmation(receipt: receipt),
+      );
+    } catch (error) {
+      if (!mounted) return;
+      _message(
+        _checkout.locked
+            ? 'No se pudo confirmar la compra. Pulsa Pagar para comprobar su estado sin duplicarla.'
+            : error is ApiException
+            ? error.message
+            : 'No se pudo completar la compra.',
+      );
+      if (!_checkout.locked) unawaited(_load());
+    }
   }
 
   Future<void> _signOut() async {
@@ -123,36 +157,44 @@ class _ProductsScreenState extends State<ProductsScreen> {
   }
 
   Future<void> _delete(Game game) async {
-    final confirmed = await showDialog<bool>(
-      context: context,
-      builder: (context) => AlertDialog(
-        title: const Text('¿Eliminar videojuego?'),
-        content: Text('Se eliminará ${game.title} del catálogo.'),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.pop(context, false),
-            child: const Text('Cancelar'),
-          ),
-          TextButton(
-            onPressed: () => Navigator.pop(context, true),
-            child: const Text('Eliminar'),
-          ),
-        ],
-      ),
-    );
-    if (confirmed != true || !mounted) return;
+    if (_deleting.contains(game.id)) return;
+    setState(() => _deleting.add(game.id));
     try {
-      await _api.deleteGame(game.id);
-      if (mounted) {
-        _message('Videojuego eliminado');
-        await _load();
+      final confirmed = await showDialog<bool>(
+        context: context,
+        builder: (context) => AlertDialog(
+          title: const Text('¿Eliminar videojuego?'),
+          content: Text('Se eliminará ${game.title} del catálogo.'),
+          actions: [
+            TextButton(
+              onPressed: () => Navigator.pop(context, false),
+              child: const Text('Cancelar'),
+            ),
+            TextButton(
+              onPressed: () => Navigator.pop(context, true),
+              child: const Text('Eliminar'),
+            ),
+          ],
+        ),
+      );
+      if (confirmed != true || !mounted) return;
+      try {
+        await _api.deleteGame(game.id);
+        if (mounted) {
+          _message('Videojuego eliminado');
+          await _load();
+        }
+      } catch (e) {
+        if (mounted) {
+          _message(
+            e is ApiException
+                ? e.message
+                : 'No se pudo eliminar el videojuego.',
+          );
+        }
       }
-    } catch (e) {
-      if (mounted) {
-        _message(
-          e is ApiException ? e.message : 'No se pudo eliminar el videojuego.',
-        );
-      }
+    } finally {
+      if (mounted) setState(() => _deleting.remove(game.id));
     }
   }
 
@@ -180,75 +222,93 @@ class _ProductsScreenState extends State<ProductsScreen> {
   }
 
   void _details(Game game) {
+    _notice.value = null;
     showModalBottomSheet<void>(
       context: context,
       isScrollControlled: true,
       useSafeArea: true,
       showDragHandle: true,
-      builder: (context) => SingleChildScrollView(
-        padding: EdgeInsets.fromLTRB(
-          24,
-          0,
-          24,
-          24 + MediaQuery.paddingOf(context).bottom,
-        ),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            Row(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                GameCover(game, width: 96, height: 124),
-                const SizedBox(width: 20),
-                Expanded(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text(
-                        game.title,
-                        style: const TextStyle(
-                          fontSize: 24,
-                          fontWeight: FontWeight.bold,
+      builder: (context) => ListenableBuilder(
+        listenable: Listenable.merge([_cart, _notice]),
+        builder: (context, _) => SingleChildScrollView(
+          padding: EdgeInsets.fromLTRB(
+            24,
+            0,
+            24,
+            24 + MediaQuery.paddingOf(context).bottom,
+          ),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Row(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  GameCover(game, width: 96, height: 124),
+                  const SizedBox(width: 20),
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(
+                          game.title,
+                          style: const TextStyle(
+                            fontSize: 24,
+                            fontWeight: FontWeight.bold,
+                          ),
                         ),
-                      ),
-                      const SizedBox(height: 10),
-                      Text(
-                        game.formattedPrice,
-                        style: const TextStyle(fontSize: 22, color: venusBlue),
-                      ),
-                    ],
+                        const SizedBox(height: 10),
+                        Text(
+                          game.formattedPrice,
+                          style: const TextStyle(
+                            fontSize: 22,
+                            color: venusBlue,
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                ],
+              ),
+              const SizedBox(height: 24),
+              _detail('Plataforma', game.platform),
+              _detail('Categoría', game.category),
+              _detail('Existencias', '${_cart.remaining(game)} disponibles'),
+              const SizedBox(height: 20),
+              ListenableBuilder(
+                listenable: _cart,
+                builder: (_, _) => FilledButton.icon(
+                  onPressed: !_checkout.locked && _cart.remaining(game) > 0
+                      ? () => _add(game)
+                      : null,
+                  icon: const Icon(Icons.add_shopping_cart_outlined),
+                  label: Text(
+                    _cart.available(game) <= 0
+                        ? 'Agotado'
+                        : _cart.remaining(game) <= 0
+                        ? 'Límite de existencias'
+                        : 'Agregar al carrito',
                   ),
                 ),
-              ],
-            ),
-            const SizedBox(height: 24),
-            _detail('Plataforma', game.platform),
-            _detail('Categoría', game.category),
-            _detail(
-              'Existencias',
-              _cart.available(game) > 0
-                  ? '${_cart.available(game)} disponibles'
-                  : 'No disponible',
-            ),
-            const SizedBox(height: 20),
-            ListenableBuilder(
-              listenable: _cart,
-              builder: (_, _) => FilledButton.icon(
-                onPressed: _cart.available(game) > _cart.quantity(game.id)
-                    ? () => _add(game)
-                    : null,
-                icon: const Icon(Icons.add_shopping_cart_outlined),
-                label: Text(
-                  _cart.available(game) <= 0
-                      ? 'Agotado'
-                      : _cart.available(game) <= _cart.quantity(game.id)
-                      ? 'Límite de existencias'
-                      : 'Agregar al carrito',
-                ),
               ),
-            ),
-          ],
+              if (_notice.value != null)
+                Padding(
+                  padding: const EdgeInsets.only(top: 12),
+                  child: Semantics(
+                    liveRegion: true,
+                    child: Text(_notice.value!, textAlign: TextAlign.center),
+                  ),
+                ),
+              if (_cart.remaining(game) == 0)
+                const Padding(
+                  padding: EdgeInsets.only(top: 8),
+                  child: Text(
+                    'No hay más unidades disponibles.',
+                    textAlign: TextAlign.center,
+                  ),
+                ),
+            ],
+          ),
         ),
       ),
     );
@@ -268,48 +328,62 @@ class _ProductsScreenState extends State<ProductsScreen> {
   );
 
   @override
-  Widget build(BuildContext context) => Scaffold(
-    body: AmbientBackground(
-      child: SafeArea(
-        bottom: false,
-        child: IndexedStack(
-          index: _tab,
-          children: [_catalog(), _cartPage(), _account()],
-        ),
-      ),
-    ),
-    bottomNavigationBar: ListenableBuilder(
-      listenable: _cart,
-      builder: (_, _) => NavigationBar(
-        selectedIndex: _tab,
-        onDestinationSelected: (index) => setState(() => _tab = index),
-        destinations: [
-          const NavigationDestination(
-            icon: Icon(Icons.explore_outlined),
-            selectedIcon: Icon(Icons.explore),
-            label: 'Catálogo',
-          ),
-          NavigationDestination(
-            icon: Badge(
-              isLabelVisible: _cart.count > 0,
-              label: Text('${_cart.count}'),
-              child: const Icon(Icons.shopping_bag_outlined),
+  Widget build(BuildContext context) => ListenableBuilder(
+    listenable: Listenable.merge([_cart, _checkout]),
+    builder: (context, _) => PopScope(
+      canPop: !_checkout.locked,
+      child: Scaffold(
+        body: AmbientBackground(
+          child: SafeArea(
+            bottom: false,
+            child: IndexedStack(
+              index: _tab,
+              children: [_catalog(), _cartPage(), _account()],
             ),
-            selectedIcon: const Icon(Icons.shopping_bag),
-            label: 'Carrito',
           ),
-          const NavigationDestination(
-            icon: Icon(Icons.person_outline),
-            selectedIcon: Icon(Icons.person),
-            label: 'Mi cuenta',
+        ),
+        bottomNavigationBar: ListenableBuilder(
+          listenable: _cart,
+          builder: (_, _) => NavigationBar(
+            selectedIndex: _tab,
+            onDestinationSelected: (index) => setState(() => _tab = index),
+            destinations: [
+              const NavigationDestination(
+                icon: Icon(Icons.explore_outlined),
+                selectedIcon: Icon(Icons.explore),
+                label: 'Catálogo',
+              ),
+              NavigationDestination(
+                icon: Badge(
+                  isLabelVisible: _cart.count > 0,
+                  label: Text('${_cart.count}'),
+                  child: const Icon(Icons.shopping_bag_outlined),
+                ),
+                selectedIcon: Badge(
+                  isLabelVisible: _cart.count > 0,
+                  label: Text('${_cart.count}'),
+                  child: const Icon(Icons.shopping_bag),
+                ),
+                label: 'Carrito',
+              ),
+              const NavigationDestination(
+                icon: Icon(Icons.person_outline),
+                selectedIcon: Icon(Icons.person),
+                label: 'Mi cuenta',
+              ),
+            ],
           ),
-        ],
+        ),
       ),
     ),
   );
 
   Widget _catalog() {
-    final games = _filter.apply(_games, _search.text);
+    final games = _filter.apply(
+      _games,
+      _search.text,
+      available: _cart.remaining,
+    );
     final categories = _games.map((g) => g.category).toSet().toList()..sort();
     final browsing = _search.text.trim().isEmpty && !_filter.isActive;
     return RefreshIndicator(
@@ -497,6 +571,7 @@ class _ProductsScreenState extends State<ProductsScreen> {
               child: SizedBox(
                 height:
                     186 +
+                    MediaQuery.textScalerOf(context).scale(12) * 1.5 +
                     MediaQuery.textScalerOf(context).scale(16) * 1.4 +
                     MediaQuery.textScalerOf(context).scale(12) * 1.5 +
                     MediaQuery.textScalerOf(context).scale(14) * 1.5,
@@ -545,6 +620,13 @@ class _ProductsScreenState extends State<ProductsScreen> {
                                 game.formattedPrice,
                                 style: const TextStyle(
                                   fontWeight: FontWeight.w600,
+                                ),
+                              ),
+                              Text(
+                                '${_cart.remaining(game)} disponibles',
+                                style: const TextStyle(
+                                  fontSize: 12,
+                                  color: venusBlue,
                                 ),
                               ),
                             ],
@@ -606,8 +688,11 @@ class _ProductsScreenState extends State<ProductsScreen> {
             padding: const EdgeInsets.fromLTRB(24, 0, 24, 24),
             sliver: SliverList.builder(
               itemCount: games.length,
-              itemBuilder: (_, i) =>
-                  GameRow(game: games[i], onTap: () => _details(games[i])),
+              itemBuilder: (_, i) => GameRow(
+                game: games[i],
+                stockLabel: '${_cart.remaining(games[i])} disponibles',
+                onTap: () => _details(games[i]),
+              ),
             ),
           ),
         ],
@@ -670,14 +755,16 @@ class _ProductsScreenState extends State<ProductsScreen> {
                     GameRow(
                       game: line.game,
                       stockLabel: !line.listed
-                          ? 'Ya no está en el catálogo'
+                          ? '0 disponibles · Ya no está en el catálogo'
                           : line.needsAttention
-                          ? 'Solo ${line.available} disponibles'
-                          : null,
+                          ? '${_cart.remaining(line.game)} disponibles · Revisa la cantidad'
+                          : '${_cart.remaining(line.game)} disponibles',
                       onTap: () => _details(line.game),
                       trailing: IconButton(
                         tooltip: 'Quitar ${line.game.title}',
-                        onPressed: () => _cart.remove(line.game.id),
+                        onPressed: _checkout.locked
+                            ? null
+                            : () => _cart.remove(line.game.id),
                         icon: const Icon(Icons.delete_outline),
                       ),
                     ),
@@ -690,7 +777,9 @@ class _ProductsScreenState extends State<ProductsScreen> {
                         const Spacer(),
                         IconButton(
                           tooltip: 'Disminuir cantidad de ${line.game.title}',
-                          onPressed: () => _cart.decrease(line.game.id),
+                          onPressed: _checkout.locked
+                              ? null
+                              : () => _cart.decrease(line.game.id),
                           icon: const Icon(Icons.remove_circle_outline),
                         ),
                         Text(
@@ -699,7 +788,9 @@ class _ProductsScreenState extends State<ProductsScreen> {
                         ),
                         IconButton(
                           tooltip: 'Aumentar cantidad de ${line.game.title}',
-                          onPressed: line.quantity < line.available
+                          onPressed:
+                              !_checkout.locked &&
+                                  line.quantity < line.available
                               ? () => _add(line.game)
                               : null,
                           icon: const Icon(Icons.add_circle_outline),
@@ -720,10 +811,19 @@ class _ProductsScreenState extends State<ProductsScreen> {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
+                  Text(
+                    '${_cart.count} ${_cart.count == 1 ? 'producto' : 'productos'} en total',
+                  ),
+                  const SizedBox(height: 8),
+                  Text('Subtotal: \$${_cart.total.toStringAsFixed(2)} MXN'),
+                  const SizedBox(height: 12),
                   Row(
                     children: [
                       const Expanded(
-                        child: Text('Total', style: TextStyle(fontSize: 20)),
+                        child: Text(
+                          'Total (MXN)',
+                          style: TextStyle(fontSize: 20),
+                        ),
                       ),
                       Text(
                         '\$${_cart.total.toStringAsFixed(2)}',
@@ -748,8 +848,32 @@ class _ProductsScreenState extends State<ProductsScreen> {
                       ),
                     ),
                   const SizedBox(height: 16),
+                  const Text(
+                    'Compra simulada · Sin cobros reales',
+                    style: TextStyle(fontSize: 12, color: venusBlue),
+                  ),
+                  if (_checkout.locked && !_checkout.busy)
+                    const Text(
+                      'Comprueba el estado de tu compra con Pagar antes de modificar el carrito.',
+                    ),
+                  const SizedBox(height: 12),
+                  SizedBox(
+                    width: double.infinity,
+                    child: FilledButton.icon(
+                      onPressed: _checkout.busy ? null : _pay,
+                      icon: _checkout.busy
+                          ? const SizedBox(
+                              width: 18,
+                              height: 18,
+                              child: CircularProgressIndicator(strokeWidth: 2),
+                            )
+                          : const Icon(Icons.shopping_bag_outlined),
+                      label: Text(_checkout.busy ? 'Procesando…' : 'Pagar'),
+                    ),
+                  ),
+                  const SizedBox(height: 12),
                   OutlinedButton.icon(
-                    onPressed: _clearCart,
+                    onPressed: _checkout.locked ? null : _clearCart,
                     icon: const Icon(Icons.remove_shopping_cart_outlined),
                     label: const Text('Vaciar carrito'),
                   ),
@@ -762,9 +886,11 @@ class _ProductsScreenState extends State<ProductsScreen> {
   );
 
   Widget _account() {
-    final user = widget.accountLabel == null
-        ? FirebaseAuth.instance.currentUser
-        : null;
+    final user =
+        widget.accountUser ??
+        (widget.accountLabel == null
+            ? FirebaseAuth.instance.currentUser
+            : null);
     return ListView(
       padding: const EdgeInsets.all(24),
       children: [
@@ -773,89 +899,68 @@ class _ProductsScreenState extends State<ProductsScreen> {
           style: TextStyle(fontSize: 30, fontWeight: FontWeight.w800),
         ),
         const SizedBox(height: 24),
-        const Align(
+        Align(
           alignment: Alignment.centerLeft,
-          child: CircleAvatar(
-            radius: 28,
-            backgroundColor: venusIce,
-            child: Icon(Icons.person_outline, color: venusNavy, size: 30),
-          ),
-        ),
-        const SizedBox(height: 16),
-        Text(
-          widget.accountLabel ??
-              FirebaseAuth.instance.currentUser?.email ??
-              'Cuenta VENUS / PLAY',
-          style: const TextStyle(fontSize: 18, fontWeight: FontWeight.w600),
-        ),
-        if (user != null) ...[
-          const SizedBox(height: 12),
-          SelectableText(
-            'UID: ${user.uid}',
-            style: const TextStyle(fontSize: 12, color: venusBlue),
-          ),
-          if (user.metadata.creationTime != null)
-            Text(
-              'Cuenta creada el ${MaterialLocalizations.of(context).formatMediumDate(user.metadata.creationTime!.toLocal())}',
-              style: const TextStyle(color: venusBlue),
-            ),
-          if (user.photoURL != null)
-            Padding(
-              padding: const EdgeInsets.only(top: 12),
-              child: Align(
-                alignment: Alignment.centerLeft,
-                child: ClipOval(
+          child: user?.photoURL == null
+              ? const CircleAvatar(
+                  radius: 28,
+                  backgroundColor: venusIce,
+                  child: Icon(Icons.person_outline, color: venusNavy, size: 30),
+                )
+              : ClipOval(
                   child: Image.network(
-                    user.photoURL!,
+                    user!.photoURL!,
                     width: 56,
                     height: 56,
                     fit: BoxFit.cover,
                     semanticLabel: 'Foto de perfil',
-                    errorBuilder: (_, _, _) =>
-                        const Icon(Icons.person_outline, size: 56),
+                    errorBuilder: (_, _, _) => const CircleAvatar(
+                      radius: 28,
+                      child: Icon(Icons.person_outline),
+                    ),
                   ),
                 ),
-              ),
-            ),
-        ],
-        const SizedBox(height: 8),
-        Text(
-          _roleLoading
-              ? 'Verificando cuenta…'
-              : _roleError != null
-              ? 'Permisos sin verificar'
-              : _admin
-              ? 'ADMIN · Gestión de catálogo'
-              : 'CLIENTE',
-          style: const TextStyle(color: venusBlue),
         ),
-        if (_roleError != null) ...[
-          Text(_roleError!),
-          TextButton(
-            onPressed: _loadRole,
-            child: const Text('Verificar cuenta'),
+        const SizedBox(height: 16),
+        if (user?.displayName?.isNotEmpty == true)
+          Text(
+            user!.displayName!,
+            style: const TextStyle(fontSize: 20, fontWeight: FontWeight.bold),
           ),
-        ],
-        const SizedBox(height: 24),
-        if (_admin) ...[
-          Row(
+        Text(
+          widget.accountLabel ?? user?.email ?? 'Cuenta VENUS / PLAY',
+          style: const TextStyle(fontSize: 18, fontWeight: FontWeight.w600),
+        ),
+        if (user?.metadata.creationTime != null)
+          Text(
+            'Cuenta creada el ${MaterialLocalizations.of(context).formatMediumDate(user!.metadata.creationTime!.toLocal())}',
+            style: const TextStyle(color: venusBlue),
+          ),
+        if (user != null)
+          ExpansionTile(
+            tilePadding: EdgeInsets.zero,
+            title: const Text('Información de la cuenta'),
             children: [
-              const Expanded(
-                child: Text(
-                  'Gestionar productos',
-                  style: TextStyle(fontSize: 22, fontWeight: FontWeight.bold),
+              Align(
+                alignment: Alignment.centerLeft,
+                child: SelectableText(
+                  'UID: ${user.uid}',
+                  style: const TextStyle(fontSize: 12),
                 ),
-              ),
-              IconButton(
-                tooltip: 'Registrar videojuego',
-                onPressed: () => _edit(),
-                icon: const Icon(Icons.add_circle_outline),
               ),
             ],
           ),
+        const SizedBox(height: 24),
+        if (_admin) ...[
           const Text(
-            'Precios, existencias, categorías, plataformas y portadas.',
-            style: TextStyle(color: venusBlue),
+            'Gestionar productos',
+            style: TextStyle(fontSize: 22, fontWeight: FontWeight.bold),
+          ),
+          const SizedBox(height: 12),
+          FilledButton.icon(
+            onPressed: () => _edit(),
+            icon: const Icon(Icons.add),
+            label: const Text('Nuevo videojuego'),
           ),
           if (_loading) const LinearProgressIndicator(),
           if (_error != null)
@@ -864,20 +969,39 @@ class _ProductsScreenState extends State<ProductsScreen> {
               child: const Text('Reintentar cargar catálogo'),
             ),
           ..._games.map(
-            (game) => ListTile(
-              contentPadding: EdgeInsets.zero,
-              title: Text(game.title),
-              subtitle: Text(
-                '${game.formattedPrice} · ${game.stock} disponibles',
-              ),
-              onTap: () => _edit(game),
-              trailing: PopupMenuButton<String>(
-                tooltip: 'Opciones de ${game.title}',
-                onSelected: (action) =>
-                    action == 'edit' ? _edit(game) : _delete(game),
-                itemBuilder: (_) => const [
-                  PopupMenuItem(value: 'edit', child: Text('Editar')),
-                  PopupMenuItem(value: 'delete', child: Text('Eliminar')),
+            (game) => Padding(
+              padding: const EdgeInsets.symmetric(vertical: 12),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    game.title,
+                    style: const TextStyle(
+                      fontSize: 16,
+                      fontWeight: FontWeight.w600,
+                    ),
+                  ),
+                  Text(
+                    '${game.formattedPrice} · ${game.stock} disponibles',
+                    style: const TextStyle(color: venusBlue),
+                  ),
+                  Wrap(
+                    spacing: 8,
+                    children: [
+                      TextButton.icon(
+                        onPressed: () => _edit(game),
+                        icon: const Icon(Icons.edit_outlined),
+                        label: const Text('Editar'),
+                      ),
+                      TextButton.icon(
+                        onPressed: _deleting.contains(game.id)
+                            ? null
+                            : () => _delete(game),
+                        icon: const Icon(Icons.delete_outline),
+                        label: const Text('Eliminar'),
+                      ),
+                    ],
+                  ),
                 ],
               ),
             ),
@@ -888,7 +1012,7 @@ class _ProductsScreenState extends State<ProductsScreen> {
           contentPadding: EdgeInsets.zero,
           leading: const Icon(Icons.logout),
           title: const Text('Cerrar sesión'),
-          enabled: !_signingOut,
+          enabled: !_signingOut && !_checkout.locked,
           onTap: _signOut,
         ),
       ],
@@ -899,6 +1023,9 @@ class _ProductsScreenState extends State<ProductsScreen> {
   void dispose() {
     _search.dispose();
     _scroll.dispose();
+    _noticeTimer?.cancel();
+    _notice.dispose();
+    _checkout.dispose();
     _cart.dispose();
     _companionController.dispose();
     if (widget.api == null) _api.dispose();
