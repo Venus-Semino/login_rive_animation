@@ -1,205 +1,119 @@
-import 'dart:async';
 import 'dart:convert';
 
 import 'package:firebase_auth/firebase_auth.dart';
+import 'package:flutter/foundation.dart';
 import 'package:http/http.dart' as http;
 
-import '../config/api_config.dart';
-import '../models/videogame.dart';
-import '../models/console_platform.dart';
+import '../models/catalog.dart';
 
 class ApiException implements Exception {
-  const ApiException(this.message, {this.statusCode});
+  const ApiException(this.message);
   final String message;
-  final int? statusCode;
-  bool get serverUnavailable => statusCode == null || statusCode! >= 500;
   @override
   String toString() => message;
 }
 
 class ApiService {
-  ApiService({this.auth, http.Client? client, String? baseUrl})
-    : _client = client ?? http.Client(),
-      _ownsClient = client == null,
-      _baseUrl = baseUrl ?? ApiConfig.baseUrl;
-  final FirebaseAuth? auth;
-  final http.Client _client;
-  final bool _ownsClient;
-  final String _baseUrl;
+  ApiService({
+    http.Client? client,
+    Future<String?> Function()? tokenProvider,
+    Future<String?> Function()? tokenRefresher,
+  }) : _client = client ?? http.Client(),
+       _tokenProvider =
+           tokenProvider ??
+           (() async => FirebaseAuth.instance.currentUser?.getIdToken()),
+       _tokenRefresher =
+           tokenRefresher ??
+           (tokenProvider == null
+               ? (() async =>
+                     FirebaseAuth.instance.currentUser?.getIdToken(true))
+               : null);
 
-  Future<http.Response> _send(
+  static const _configuredUrl = String.fromEnvironment('API_BASE_URL');
+  static String get baseUrl => _configuredUrl.isNotEmpty
+      ? _configuredUrl
+      : (!kIsWeb && defaultTargetPlatform == TargetPlatform.android
+            ? 'http://10.0.2.2:8080'
+            : 'http://127.0.0.1:8080');
+  final http.Client _client;
+  final Future<String?> Function() _tokenProvider;
+  final Future<String?> Function()? _tokenRefresher;
+
+  Future<dynamic> _request(
     String method,
-    String path,
+    String path, [
     Map<String, dynamic>? body,
-    bool refresh,
-  ) async {
-    final user = (auth ?? FirebaseAuth.instance).currentUser;
-    if (user == null) {
-      throw const ApiException(
-        'Inicia sesión para consultar el catálogo.',
-        statusCode: 401,
-      );
+    bool retried = false,
+  ]) async {
+    final token = await _tokenProvider();
+    if (token == null) {
+      throw const ApiException('Inicia sesión para continuar.');
     }
-    String? token;
-    try {
-      token = await user.getIdToken(refresh);
-    } catch (_) {
-      throw const ApiException(
-        'Tu sesión no es válida. Inicia sesión nuevamente.',
-        statusCode: 401,
-      );
-    }
-    if (token == null || token.isEmpty) {
-      throw const ApiException(
-        'Tu sesión no es válida. Inicia sesión nuevamente.',
-        statusCode: 401,
-      );
-    }
-    final request = http.Request(method, Uri.parse('$_baseUrl$path'));
+    final request = http.Request(method, Uri.parse('$baseUrl$path'));
     request.headers.addAll({
-      'Accept': 'application/json',
       'Authorization': 'Bearer $token',
+      'Accept': 'application/json',
     });
     if (body != null) {
       request.headers['Content-Type'] = 'application/json';
       request.body = jsonEncode(body);
     }
-    return _client
-        .send(request)
-        .then(http.Response.fromStream)
-        .timeout(const Duration(seconds: 15));
-  }
-
-  Future<http.Response> _request(
-    String method,
-    String path, {
-    Map<String, dynamic>? body,
-  }) async {
-    http.Response response;
-    try {
-      response = await _send(method, path, body, false);
+    final response = await http.Response.fromStream(
+      await _client.send(request).timeout(const Duration(seconds: 20)),
+    ).timeout(const Duration(seconds: 20));
+    if (response.statusCode < 200 || response.statusCode >= 300) {
+      if (response.statusCode == 401 && !retried && _tokenRefresher != null) {
+        await _tokenRefresher();
+        return _request(method, path, body, true);
+      }
       if (response.statusCode == 401) {
-        response = await _send(method, path, body, true);
+        throw const ApiException(
+          'Tu sesión no fue aceptada. Vuelve a iniciar sesión.',
+        );
       }
-    } on ApiException {
-      rethrow;
-    } on TimeoutException {
-      throw const ApiException('Servidor no disponible');
-    } on http.ClientException {
-      throw const ApiException('Servidor no disponible');
-    }
-    if (response.statusCode >= 200 && response.statusCode < 300) {
-      return response;
-    }
-    final status = response.statusCode;
-    if (status >= 500) {
-      throw ApiException('Servidor no disponible', statusCode: status);
-    }
-    if (status == 401) {
-      throw const ApiException(
-        'La API no pudo validar tu sesión. Inicia sesión nuevamente.',
-        statusCode: 401,
-      );
-    }
-    if (status == 403) {
-      throw const ApiException(
-        'No tienes permiso para realizar esta operación.',
-        statusCode: 403,
-      );
-    }
-    if (status == 404) {
-      throw const ApiException(
-        'El registro ya no está disponible.',
-        statusCode: 404,
-      );
-    }
-    String message = status == 409
-        ? 'El registro ya existe o tiene información relacionada.'
-        : 'Revisa los datos ingresados.';
-    try {
-      final data = jsonDecode(utf8.decode(response.bodyBytes));
-      if (data is Map &&
-          data['message'] is String &&
-          (data['message'] as String).length <= 500) {
-        message = data['message'] as String;
+      if (response.statusCode == 403) {
+        throw const ApiException(
+          'Tu cuenta no tiene permiso para esta operación.',
+        );
       }
-    } on FormatException {
-      /* Do not expose server HTML or traces. */
+      String message =
+          'No se pudo completar la operación (${response.statusCode}).';
+      try {
+        final data = jsonDecode(utf8.decode(response.bodyBytes));
+        if (data is Map && data['message'] is String) {
+          message = data['message'] as String;
+        }
+      } on FormatException {
+        /* Respuesta sin cuerpo JSON. */
+      }
+      throw ApiException(message);
     }
-    throw ApiException(message, statusCode: status);
+    return response.body.isEmpty
+        ? null
+        : jsonDecode(utf8.decode(response.bodyBytes));
   }
 
-  dynamic _decode(http.Response response) {
-    try {
-      return jsonDecode(utf8.decode(response.bodyBytes));
-    } on FormatException {
-      throw const ApiException(
-        'La API devolvió información con un formato inesperado.',
-        statusCode: 502,
-      );
-    }
-  }
-
-  Future<List<Videogame>> obtenerProductos() async {
-    final data = _decode(await _request('GET', '/videogames'));
-    try {
-      if (data is! List) throw const FormatException();
-      return data
-          .map((item) => Videogame.fromJson(item as Map<String, dynamic>))
-          .toList(growable: false);
-    } catch (_) {
-      throw const ApiException(
-        'La API devolvió un catálogo con un formato inesperado.',
-        statusCode: 502,
-      );
-    }
-  }
-
-  Future<Videogame> obtenerVideojuego(int id) async =>
-      _game(_decode(await _request('GET', '/videogames/$id')));
-
-  Videogame _game(dynamic data) {
-    try {
-      return Videogame.fromJson(data as Map<String, dynamic>);
-    } catch (_) {
-      throw const ApiException(
-        'La API devolvió un videojuego inválido.',
-        statusCode: 502,
-      );
-    }
-  }
-
-  Future<List<ConsolePlatform>> obtenerPlataformas() async {
-    final data = _decode(await _request('GET', '/consoles'));
-    try {
-      return (data as List)
-          .map((item) => ConsolePlatform.fromJson(item as Map<String, dynamic>))
+  Future<List<Game>> getGames() async =>
+      (await _request('GET', '/videogames') as List)
+          .map((g) => Game.fromJson(g as Map<String, dynamic>))
           .toList();
-    } catch (_) {
-      throw const ApiException(
-        'La API devolvió plataformas inválidas.',
-        statusCode: 502,
-      );
-    }
+  Future<bool> canManageCatalog() async =>
+      (await _request('GET', '/auth/me')
+          as Map<String, dynamic>)['canManageCatalog'] ==
+      true;
+  Future<List<Map<String, dynamic>>> getConsoles() async =>
+      (await _request('GET', '/consoles') as List).cast<Map<String, dynamic>>();
+  Future<void> saveGame(Map<String, dynamic> data, {int? id}) async {
+    await _request(
+      id == null ? 'POST' : 'PUT',
+      id == null ? '/videogames' : '/videogames/$id',
+      data,
+    );
   }
 
-  Future<bool> puedeAdministrarCatalogo() async {
-    final data = _decode(await _request('GET', '/auth/me'));
-    return data is Map && data['canManageCatalog'] == true;
-  }
-
-  Future<Videogame> crearVideojuego(Map<String, dynamic> data) async =>
-      _game(_decode(await _request('POST', '/videogames', body: data)));
-  Future<Videogame> actualizarVideojuego(
-    int id,
-    Map<String, dynamic> data,
-  ) async =>
-      _game(_decode(await _request('PUT', '/videogames/$id', body: data)));
-  Future<void> eliminarVideojuego(int id) async {
+  Future<void> deleteGame(int id) async {
     await _request('DELETE', '/videogames/$id');
   }
 
-  void dispose() {
-    if (_ownsClient) _client.close();
-  }
+  void dispose() => _client.close();
 }

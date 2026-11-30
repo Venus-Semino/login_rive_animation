@@ -1,25 +1,20 @@
 import 'package:flutter/material.dart';
 
-import '../theme/app_theme.dart';
-import '../widgets/glass_components.dart';
-import '../widgets/switch_robot.dart';
 import '../services/google_auth_service.dart';
+import '../widgets/login_robot.dart';
+import 'auth_support_screen.dart';
 
-import 'package:login_rive_animation/widgets/login_robot.dart';
+import '../widgets/ambient_background.dart';
+import '../theme/venus_theme.dart';
 
 import 'dart:async'; // 3.1 importar variable
 
 import 'package:firebase_auth/firebase_auth.dart';
 
 import 'package:login_rive_animation/screens/products_screen.dart';
-import 'package:login_rive_animation/screens/signup_screen.dart';
-import 'package:login_rive_animation/widgets/password_reset_dialog.dart';
 
 class LoginScreen extends StatefulWidget {
-  const LoginScreen({super.key, this.auth, this.googleAuth});
-
-  final FirebaseAuth? auth;
-  final GoogleAuthService? googleAuth;
+  const LoginScreen({super.key});
 
   @override
   State<LoginScreen> createState() => _LoginScreenState();
@@ -30,7 +25,7 @@ class _LoginScreenState extends State<LoginScreen> {
   bool _isObscure = true;
 
   final _robot = LoginRobotController();
-  late final _google = widget.googleAuth ?? GoogleAuthService();
+  final _google = GoogleAuthService();
 
   //3.2 timer para detener el recorrido de la mirada
   Timer? _typingDebounce;
@@ -43,10 +38,10 @@ class _LoginScreenState extends State<LoginScreen> {
   final emailCtrl = TextEditingController();
   final passCtrl = TextEditingController();
 
+  //4.2 Errores para mostrar en la UI
+  //para que se conecte
   String? loginError;
   bool isLoading = false;
-
-  FirebaseAuth get _auth => widget.auth ?? FirebaseAuth.instance;
 
   Future<void> _onLogin() async {
     if (isLoading) return;
@@ -66,7 +61,10 @@ class _LoginScreenState extends State<LoginScreen> {
       loginError = null;
     });
     try {
-      await _auth.signInWithEmailAndPassword(email: email, password: password);
+      await FirebaseAuth.instance.signInWithEmailAndPassword(
+        email: email,
+        password: password,
+      );
     } catch (_) {
       if (!mounted) return;
       setState(() {
@@ -84,11 +82,12 @@ class _LoginScreenState extends State<LoginScreen> {
     _robot.succeed();
     await Future<void>.delayed(const Duration(milliseconds: 1200));
     if (!mounted) return;
-    Navigator.of(context).pushReplacement(
-      MaterialPageRoute<void>(
-        builder: (_) => ProductsScreen(auth: widget.auth),
-      ),
-    );
+    await Navigator.of(context)
+        .push(MaterialPageRoute<void>(builder: (_) => const ProductsScreen()));
+    if (mounted) {
+      setState(() => isLoading = false);
+      _robot.reset();
+    }
   }
 
   Future<void> _onGoogleLogin() async {
@@ -101,7 +100,7 @@ class _LoginScreenState extends State<LoginScreen> {
       loginError = null;
     });
     try {
-      final result = await _google.signIn(_auth);
+      final result = await _google.signIn(FirebaseAuth.instance);
       if (!mounted) return;
       if (result == null) {
         setState(() => isLoading = false);
@@ -120,29 +119,23 @@ class _LoginScreenState extends State<LoginScreen> {
     await _celebrateAndNavigate();
   }
 
-  Future<void> _openSignUp() async {
-    if (isLoading) return;
+  Future<void> _openAuthSupport(bool registration) async {
     final created = await Navigator.of(context).push<bool>(
-      MaterialPageRoute<bool>(builder: (_) => SignUpScreen(auth: widget.auth)),
-    );
-    if (!mounted || created != true) return;
-    setState(() => loginError = null);
-    passCtrl.clear();
-    ScaffoldMessenger.of(context).showSnackBar(
-      const SnackBar(
-        content: Text('Registro exitoso. Inicia sesión para continuar.'),
+      MaterialPageRoute(
+        builder: (_) => AuthSupportScreen(
+          registration: registration,
+          initialEmail: emailCtrl.text.trim(),
+        ),
       ),
     );
-  }
-
-  Future<void> _forgotPassword() async {
-    if (isLoading) return;
-    await showDialog<void>(
-      context: context,
-      barrierDismissible: false,
-      builder: (_) =>
-          PasswordResetDialog(auth: _auth, initialEmail: emailCtrl.text.trim()),
-    );
+    if (mounted && created == true) {
+      passCtrl.clear();
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(
+          content: Text('Cuenta creada. Inicia sesión para continuar.'),
+        ),
+      );
+    }
   }
 
   // 2.2 Crear los oyentes (listeners)
@@ -168,186 +161,163 @@ class _LoginScreenState extends State<LoginScreen> {
   }
 
   @override
-  Widget build(BuildContext context) {
-    final hero = Column(
-      mainAxisSize: MainAxisSize.min,
-      children: [
-        const BrandHeading(
-          title: 'Tu próxima partida empieza aquí.',
-          subtitle: 'Entra a tu cuenta y descubre el catálogo.',
-        ),
-        SizedBox(height: 230, child: LoginRobot(controller: _robot)),
-        GlassPanel(
-          padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
-          child: SwitchRobot(authRobot: _robot, enabled: !isLoading),
-        ),
-      ],
-    );
-    final form = GlassPanel(
-      blur: true,
-      child: AutofillGroup(
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            Text(
-              'Bienvenido de nuevo',
-              style: Theme.of(context).textTheme.headlineSmall,
-            ),
-            const SizedBox(height: 8),
-            const Text('Inicia sesión para continuar.'),
-            const SizedBox(height: 28),
-            TextField(
-              key: const ValueKey('login-email'),
-              controller: emailCtrl,
-              focusNode: _emailFocus,
-              enabled: !isLoading,
-              keyboardType: TextInputType.emailAddress,
-              textInputAction: TextInputAction.next,
-              autofillHints: const [AutofillHints.username],
-              onSubmitted: (_) => _passwordFocus.requestFocus(),
-              onChanged: (value) {
-                _robot.trackEmail(value.length);
-                _typingDebounce?.cancel();
-                _typingDebounce = Timer(const Duration(seconds: 3), () {
-                  if (mounted && !isLoading) _robot.reset();
-                });
-              },
-              decoration: const InputDecoration(
-                labelText: 'Correo electrónico',
-                prefixIcon: Icon(Icons.alternate_email),
-              ),
-            ),
-            const SizedBox(height: 18),
-            TextField(
-              key: const ValueKey('login-password'),
-              controller: passCtrl,
-              focusNode: _passwordFocus,
-              enabled: !isLoading,
-              autofillHints: const [AutofillHints.password],
-              obscureText: _isObscure,
-              textInputAction: TextInputAction.done,
-              onSubmitted: (_) => _onLogin(),
-              onChanged: (_) => _robot.focusPassword(hidden: _isObscure),
-              decoration: InputDecoration(
-                labelText: 'Contraseña',
-                prefixIcon: const Icon(Icons.lock_outline),
-                suffixIcon: IconButton(
-                  tooltip: _isObscure
-                      ? 'Mostrar contraseña'
-                      : 'Ocultar contraseña',
-                  onPressed: isLoading
-                      ? null
-                      : () {
-                          setState(() => _isObscure = !_isObscure);
-                          if (_passwordFocus.hasFocus) {
-                            _robot.focusPassword(hidden: _isObscure);
-                          }
-                        },
-                  icon: Icon(
-                    _isObscure
-                        ? Icons.visibility_outlined
-                        : Icons.visibility_off_outlined,
-                  ),
-                ),
-              ),
-            ),
-            Align(
-              alignment: Alignment.centerRight,
-              child: TextButton(
-                onPressed: isLoading ? null : _forgotPassword,
-                child: const Text('Forgot password?'),
-              ),
-            ),
-            if (loginError != null)
-              Padding(
-                padding: const EdgeInsets.only(bottom: 18),
-                child: Semantics(
-                  liveRegion: true,
-                  child: Text(
-                    loginError!,
-                    style: const TextStyle(color: AppColors.error),
-                  ),
-                ),
-              ),
-            NeonButton(
-              key: const ValueKey('login-submit'),
-              label: 'Login',
-              icon: Icons.login,
-              loading: isLoading,
-              onPressed: isLoading ? null : _onLogin,
-            ),
-            if (_google.supported) ...[
-              const Padding(
-                padding: EdgeInsets.symmetric(vertical: 18),
-                child: Row(
+  Widget build(BuildContext context) => Scaffold(
+    body: AmbientBackground(
+      child: SafeArea(
+        child: SingleChildScrollView(
+          keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
+          padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 24),
+          child: Center(
+            child: ConstrainedBox(
+              constraints: const BoxConstraints(maxWidth: 440),
+              child: AutofillGroup(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
                   children: [
-                    Expanded(child: Divider()),
-                    Padding(
-                      padding: EdgeInsets.symmetric(horizontal: 14),
-                      child: Text('o'),
+                    const Text(
+                      'VENUS / PLAY',
+                      textAlign: TextAlign.center,
+                      style: TextStyle(
+                        fontSize: 14,
+                        fontWeight: FontWeight.w800,
+                        letterSpacing: 3,
+                        color: venusBlue,
+                      ),
                     ),
-                    Expanded(child: Divider()),
-                  ],
-                ),
-              ),
-              OutlinedButton.icon(
-                key: const ValueKey('google-login'),
-                onPressed: isLoading ? null : _onGoogleLogin,
-                icon: const Icon(Icons.account_circle_outlined),
-                label: const Text('Continuar con Google'),
-              ),
-            ],
-            const SizedBox(height: 18),
-            Wrap(
-              alignment: WrapAlignment.center,
-              crossAxisAlignment: WrapCrossAlignment.center,
-              spacing: 8,
-              children: [
-                const Text('¿Todavía no tienes cuenta?'),
-                TextButton(
-                  onPressed: isLoading ? null : _openSignUp,
-                  child: const Text('Sign up'),
-                ),
-              ],
-            ),
-          ],
-        ),
-      ),
-    );
-    return AppSurface(
-      body: SafeArea(
-        child: LayoutBuilder(
-          builder: (context, constraints) => SingleChildScrollView(
-            padding: EdgeInsets.symmetric(
-              horizontal: constraints.maxWidth < 600 ? 20 : 40,
-              vertical: 32,
-            ),
-            child: Center(
-              child: ConstrainedBox(
-                constraints: const BoxConstraints(maxWidth: 1080),
-                child: constraints.maxWidth >= 900
-                    ? Row(
-                        crossAxisAlignment: CrossAxisAlignment.center,
-                        children: [
-                          Expanded(child: hero),
-                          const SizedBox(width: 64),
-                          Expanded(child: form),
-                        ],
-                      )
-                    : ConstrainedBox(
-                        constraints: const BoxConstraints(maxWidth: 500),
-                        child: Column(
-                          children: [hero, const SizedBox(height: 28), form],
+                    const SizedBox(height: 12),
+                    const Text(
+                      'Bienvenido de vuelta',
+                      textAlign: TextAlign.center,
+                      style: TextStyle(
+                        fontSize: 28,
+                        fontWeight: FontWeight.w800,
+                        color: venusInk,
+                      ),
+                    ),
+                    SizedBox(
+                      height: 300,
+                      child: Transform.scale(
+                        key: const ValueKey('login-robot-scale'),
+                        scale: 1.25,
+                        child: LoginRobot(controller: _robot),
+                      ),
+                    ),
+                    TextField(
+                      key: const ValueKey('login-email'),
+                      controller: emailCtrl,
+                      focusNode: _emailFocus,
+                      enabled: !isLoading,
+                      keyboardType: TextInputType.emailAddress,
+                      autofillHints: const [AutofillHints.username],
+                      textInputAction: TextInputAction.next,
+                      onSubmitted: (_) => _passwordFocus.requestFocus(),
+                      onChanged: (value) {
+                        _robot.trackEmail(value.length);
+                        _typingDebounce?.cancel();
+                        _typingDebounce = Timer(const Duration(seconds: 3), () {
+                          if (mounted && !isLoading) _robot.reset();
+                        });
+                      },
+                      decoration: const InputDecoration(
+                        labelText: 'Correo electrónico',
+                        prefixIcon: Icon(Icons.alternate_email),
+                      ),
+                    ),
+                    const SizedBox(height: 16),
+                    TextField(
+                      key: const ValueKey('login-password'),
+                      controller: passCtrl,
+                      focusNode: _passwordFocus,
+                      enabled: !isLoading,
+                      obscureText: _isObscure,
+                      autofillHints: const [AutofillHints.password],
+                      textInputAction: TextInputAction.done,
+                      onSubmitted: (_) => _onLogin(),
+                      onChanged: (_) =>
+                          _robot.focusPassword(hidden: _isObscure),
+                      decoration: InputDecoration(
+                        labelText: 'Contraseña',
+                        prefixIcon: const Icon(Icons.lock_outline),
+                        suffixIcon: IconButton(
+                          tooltip: _isObscure
+                              ? 'Mostrar contraseña'
+                              : 'Ocultar contraseña',
+                          onPressed: isLoading
+                              ? null
+                              : () {
+                                  setState(() => _isObscure = !_isObscure);
+                                  if (_passwordFocus.hasFocus) {
+                                    _robot.focusPassword(hidden: _isObscure);
+                                  }
+                                },
+                          icon: Icon(
+                            _isObscure
+                                ? Icons.visibility_outlined
+                                : Icons.visibility_off_outlined,
+                          ),
                         ),
                       ),
+                    ),
+                    Align(
+                      alignment: Alignment.centerRight,
+                      child: TextButton(
+                        onPressed: isLoading
+                            ? null
+                            : () => _openAuthSupport(false),
+                        child: const Text('¿Olvidaste tu contraseña?'),
+                      ),
+                    ),
+                    if (loginError != null)
+                      Padding(
+                        padding: const EdgeInsets.symmetric(vertical: 16),
+                        child: Semantics(
+                          liveRegion: true,
+                          child: Text(
+                            loginError!,
+                            style: TextStyle(
+                              color: Theme.of(context).colorScheme.error,
+                            ),
+                          ),
+                        ),
+                      ),
+                    const SizedBox(height: 24),
+                    FilledButton(
+                      key: const ValueKey('login-submit'),
+                      onPressed: isLoading ? null : _onLogin,
+                      child: isLoading
+                          ? const SizedBox(
+                              width: 20,
+                              height: 20,
+                              child: CircularProgressIndicator(
+                                strokeWidth: 2,
+                                color: Colors.white,
+                              ),
+                            )
+                          : const Text('Iniciar sesión'),
+                    ),
+                    TextButton(
+                      onPressed: isLoading
+                          ? null
+                          : () => _openAuthSupport(true),
+                      child: const Text('Crear una cuenta'),
+                    ),
+                    if (_google.supported) ...[
+                      const SizedBox(height: 12),
+                      OutlinedButton.icon(
+                        onPressed: isLoading ? null : _onGoogleLogin,
+                        icon: const Icon(Icons.account_circle_outlined),
+                        label: const Text('Continuar con Google'),
+                      ),
+                    ],
+                  ],
+                ),
               ),
             ),
           ),
         ),
       ),
-    );
-  }
+    ),
+  );
 
   @override
   void dispose() {

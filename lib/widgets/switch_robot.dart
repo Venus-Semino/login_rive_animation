@@ -3,16 +3,21 @@ import 'package:flutter/services.dart';
 import 'package:rive/rive.dart' as rive;
 import 'package:rive/components.dart' show Node;
 
-import '../theme/app_theme.dart';
 import 'login_robot.dart';
 
 /// The asset's Demo v3 state machine owns the movement (1-2 and 2-1).
 /// It has no pointer listeners, so Flutter supplies accessible taps.
 class SwitchRobot extends StatefulWidget {
-  const SwitchRobot({super.key, required this.authRobot, this.enabled = true});
+  const SwitchRobot({
+    super.key,
+    required this.authRobot,
+    this.enabled = true,
+    this.compact = false,
+  });
   static const asset = 'assets/swich_robot.riv';
   final LoginRobotController authRobot;
   final bool enabled;
+  final bool compact;
   @override
   State<SwitchRobot> createState() => _SwitchRobotState();
 }
@@ -67,6 +72,11 @@ class _SwitchRobotState extends State<SwitchRobot> {
           hover is! rive.SMINumber) {
         machine?.dispose();
         throw StateError('El contrato del robot interactivo cambió.');
+      }
+      if (widget.compact) {
+        final robot = board.component<rive.RuntimeNestedArtboard>('Robot');
+        robot?.scaleX = 2;
+        robot?.scaleY = 2;
       }
       board.addController(machine);
       button.value = 1;
@@ -136,13 +146,13 @@ class _SwitchRobotState extends State<SwitchRobot> {
             behavior: HitTestBehavior.opaque,
             onTap: _canMove ? _move : null,
             child: SizedBox(
-              height: 170,
+              height: widget.compact ? 70 : 170,
               width: double.infinity,
               child: ClipRect(
                 child: _board == null
                     ? Center(
                         child: _failed
-                            ? const Text('Robot interactivo no disponible')
+                            ? const Icon(Icons.smart_toy_outlined)
                             : const Icon(Icons.smart_toy_outlined),
                       )
                     : TickerMode(
@@ -158,10 +168,6 @@ class _SwitchRobotState extends State<SwitchRobot> {
             ),
           ),
         ),
-      ),
-      Text(
-        _canMove ? '¡Tócame!' : 'Robot interactivo',
-        style: const TextStyle(color: AppColors.glow),
       ),
     ],
   );

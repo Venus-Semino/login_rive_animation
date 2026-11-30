@@ -4,6 +4,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:login_rive_animation/screens/login_screen.dart';
 import 'package:login_rive_animation/widgets/login_robot.dart';
 import 'package:rive/rive.dart' as rive;
+import 'package:login_rive_animation/widgets/switch_robot.dart';
 
 // Rive 0.13 needs its native library for Linux rendering tests. On this host:
 // python3 tool/build_rive_test_runtime.py
@@ -49,12 +50,6 @@ void main() {
       expect(machine, isNotNull);
       expect(machine!.inputs, isEmpty);
       machine.dispose();
-      // The previous character remains packaged as a backup.
-      expect(
-        (await rootBundle.load('assets/login-bear-animation.riv'))
-            .lengthInBytes,
-        greaterThan(0),
-      );
     },
   );
 
@@ -175,6 +170,8 @@ void main() {
   ) async {
     await tester.pumpWidget(const MaterialApp(home: LoginScreen()));
     await loadRobot(tester);
+    expect(find.byType(SwitchRobot), findsNothing);
+    expect(find.text('Iniciar sesión'), findsOneWidget);
     final fields = find.byType(TextField);
     await tester.enterText(fields.at(0), '');
     await tester.enterText(fields.at(1), '');
