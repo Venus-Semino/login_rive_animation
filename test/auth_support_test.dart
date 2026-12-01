@@ -88,7 +88,7 @@ void main() {
       expect(find.text('Las contraseñas no coinciden.'), findsOneWidget);
       expect(auth.created, 0);
       await tester.enterText(find.byType(TextFormField).at(2), 'ClaveSegura1!');
-      tester.testTextInput.hide();
+      FocusManager.instance.primaryFocus?.unfocus();
       await tester.pumpAndSettle();
       await tester.ensureVisible(
         find.widgetWithText(FilledButton, 'Crear cuenta'),

@@ -178,7 +178,7 @@ void main() {
     await tester.ensureVisible(find.byKey(const ValueKey('login-submit')));
     await tester.tap(find.byKey(const ValueKey('login-submit')));
     await tester.pump();
-    expect(find.text('Completa el correo y la contraseña.'), findsOneWidget);
+    expect(find.text('Credenciales inválidas'), findsOneWidget);
     expect(find.text('Email inválido'), findsNothing);
     expect(find.text('Contraseña inválida'), findsNothing);
     expect(find.byType(CircularProgressIndicator), findsNothing);

@@ -13,6 +13,7 @@ import '../theme/venus_theme.dart';
 import '../widgets/ambient_background.dart';
 import '../widgets/catalog_widgets.dart';
 import 'product_editor.dart';
+import 'login_screen.dart';
 import '../widgets/login_robot.dart';
 import '../widgets/switch_robot.dart';
 
@@ -51,7 +52,7 @@ class _ProductsScreenState extends State<ProductsScreen> {
     _api,
     onProducts: _acceptRecommendations,
   );
-  bool _assistantAllowed = false, _chatOpen = false;
+  bool _clientAccess = false, _chatOpen = false;
   DateTime? _robotDown;
   Offset? _robotPointer;
 
@@ -77,16 +78,20 @@ class _ProductsScreenState extends State<ProductsScreen> {
       if (mounted) {
         setState(() {
           _admin = admin;
-          _assistantAllowed = !admin;
-          if (admin) _chatOpen = false;
+          _clientAccess = !admin;
+          if (admin) {
+            _chatOpen = false;
+            if (_tab == 1) _tab = 0;
+          }
         });
       }
     } catch (_) {
       if (mounted) {
         setState(() {
           _admin = false;
-          _assistantAllowed = false;
+          _clientAccess = false;
           _chatOpen = false;
+          if (_tab == 1) _tab = 0;
         });
       }
     }
@@ -110,7 +115,9 @@ class _ProductsScreenState extends State<ProductsScreen> {
       if (mounted) {
         setState(() {
           _loading = false;
-          _error = error is ApiException ? error.message : 'No se pudo conectar con la tienda. Revisa tu conexión e inténtalo de nuevo.';
+          _error = error is ApiException
+              ? error.message
+              : 'Servidor no disponible';
         });
       }
     }
@@ -128,6 +135,7 @@ class _ProductsScreenState extends State<ProductsScreen> {
   }
 
   void _add(Game game) {
+    if (!_clientAccess) return;
     final added = _cart.add(game);
     final message = _checkout.locked
         ? 'Confirma el estado de la compra antes de modificar el carrito.'
@@ -143,7 +151,7 @@ class _ProductsScreenState extends State<ProductsScreen> {
   }
 
   Future<void> _pay() async {
-    if (_checkout.busy) return;
+    if (!_clientAccess || _checkout.busy) return;
     try {
       final receipt = await _checkout.pay();
       if (receipt == null || !mounted) return;
@@ -173,7 +181,12 @@ class _ProductsScreenState extends State<ProductsScreen> {
     setState(() => _signingOut = true);
     try {
       await (widget.onSignOut?.call() ?? FirebaseAuth.instance.signOut());
-      if (mounted) Navigator.of(context).pop();
+      if (mounted) {
+        Navigator.of(context).pushAndRemoveUntil(
+          MaterialPageRoute<void>(builder: (_) => const LoginScreen()),
+          (_) => false,
+        );
+      }
     } catch (_) {
       if (mounted) _message('No se pudo cerrar la sesión. Inténtalo de nuevo.');
     } finally {
@@ -309,22 +322,23 @@ class _ProductsScreenState extends State<ProductsScreen> {
               _detail('Categoría', game.category),
               _detail('Existencias', '${_cart.remaining(game)} disponibles'),
               const SizedBox(height: 20),
-              ListenableBuilder(
-                listenable: _cart,
-                builder: (_, _) => FilledButton.icon(
-                  onPressed: !_checkout.locked && _cart.remaining(game) > 0
-                      ? () => _add(game)
-                      : null,
-                  icon: const Icon(Icons.add_shopping_cart_outlined),
-                  label: Text(
-                    _cart.available(game) <= 0
-                        ? 'Agotado'
-                        : _cart.remaining(game) <= 0
-                        ? 'Límite de existencias'
-                        : 'Agregar al carrito',
+              if (_clientAccess)
+                ListenableBuilder(
+                  listenable: _cart,
+                  builder: (_, _) => FilledButton.icon(
+                    onPressed: !_checkout.locked && _cart.remaining(game) > 0
+                        ? () => _add(game)
+                        : null,
+                    icon: const Icon(Icons.add_shopping_cart_outlined),
+                    label: Text(
+                      _cart.available(game) <= 0
+                          ? 'Agotado'
+                          : _cart.remaining(game) <= 0
+                          ? 'Límite de existencias'
+                          : 'Agregar al carrito',
+                    ),
                   ),
                 ),
-              ),
               if (_notice.value != null)
                 Padding(
                   padding: const EdgeInsets.only(top: 12),
@@ -378,17 +392,21 @@ class _ProductsScreenState extends State<ProductsScreen> {
             bottom: false,
             child: IndexedStack(
               index: _tab,
-              children: [_catalog(), _cartPage(), _account()],
+              children: [
+                _catalog(),
+                _clientAccess ? _cartPage() : const SizedBox.shrink(),
+                _account(),
+              ],
             ),
           ),
         ),
         bottomNavigationBar: ListenableBuilder(
           listenable: _cart,
           builder: (_, _) => NavigationBar(
-            selectedIndex: _tab,
+            selectedIndex: _clientAccess ? _tab : (_tab == 2 ? 1 : 0),
             onDestinationSelected: (index) {
               FocusScope.of(context).unfocus();
-              setState(() => _tab = index);
+              setState(() => _tab = !_clientAccess && index == 1 ? 2 : index);
             },
             destinations: [
               const NavigationDestination(
@@ -396,19 +414,20 @@ class _ProductsScreenState extends State<ProductsScreen> {
                 selectedIcon: Icon(Icons.explore),
                 label: 'Catálogo',
               ),
-              NavigationDestination(
-                icon: Badge(
-                  isLabelVisible: _cart.count > 0,
-                  label: Text('${_cart.count}'),
-                  child: const Icon(Icons.shopping_bag_outlined),
+              if (_clientAccess)
+                NavigationDestination(
+                  icon: Badge(
+                    isLabelVisible: _cart.count > 0,
+                    label: Text('${_cart.count}'),
+                    child: const Icon(Icons.shopping_bag_outlined),
+                  ),
+                  selectedIcon: Badge(
+                    isLabelVisible: _cart.count > 0,
+                    label: Text('${_cart.count}'),
+                    child: const Icon(Icons.shopping_bag),
+                  ),
+                  label: 'Carrito',
                 ),
-                selectedIcon: Badge(
-                  isLabelVisible: _cart.count > 0,
-                  label: Text('${_cart.count}'),
-                  child: const Icon(Icons.shopping_bag),
-                ),
-                label: 'Carrito',
-              ),
               const NavigationDestination(
                 icon: Icon(Icons.person_outline),
                 selectedIcon: Icon(Icons.person),
@@ -467,14 +486,14 @@ class _ProductsScreenState extends State<ProductsScreen> {
                         500 &&
                     _robotPointer != null &&
                     (event.position - _robotPointer!).distance < 18;
-                if (tap && _assistantAllowed && !_chatOpen) {
+                if (tap && _clientAccess && !_chatOpen) {
                   WidgetsBinding.instance.addPostFrameCallback((_) {
                     if (mounted) setState(() => _chatOpen = true);
                   });
                 }
               },
               child: Tooltip(
-                message: _assistantAllowed
+                message: _clientAccess
                     ? 'Abrir PLAY Assistant'
                     : 'Mascota de VENUS / PLAY',
                 child: SizedBox(

@@ -28,6 +28,40 @@ http.Response reply() => http.Response(
 );
 void main() {
   test(
+    'Un mensaje rechazado permite corregirlo sin enviarlo como historial',
+    () async {
+      var calls = 0;
+      final api = ApiService(
+        tokenProvider: () async => 'test',
+        client: MockClient((request) async {
+          calls++;
+          if (calls == 1) {
+            return http.Response(
+              '{"message":"Comparte solo preferencias"}',
+              400,
+            );
+          }
+          expect(jsonDecode(request.body), {
+            'message': 'aventura',
+            'history': [],
+          });
+          return reply();
+        }),
+      );
+      addTearDown(api.dispose);
+      final chat = AssistantConversation(api);
+      addTearDown(chat.dispose);
+      await chat.send('mi correo prueba@example.com');
+      expect(chat.error, isNotNull);
+      expect(chat.hasPending, false);
+      expect(chat.messages, isEmpty);
+      await chat.send('aventura');
+      expect(calls, 2);
+      expect(chat.messages.length, 2);
+      expect(chat.error, isNull);
+    },
+  );
+  test(
     'Envía token e historial y recibe productos con identificadores reales',
     () async {
       final api = ApiService(

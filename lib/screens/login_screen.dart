@@ -53,7 +53,8 @@ class _LoginScreenState extends State<LoginScreen> {
 
     // Login only checks presence. Firebase validates the credentials.
     if (email.isEmpty || password.isEmpty) {
-      setState(() => loginError = 'Completa el correo y la contraseña.');
+      setState(() => loginError = 'Credenciales inválidas');
+      _robot.fail();
       return;
     }
     setState(() {
@@ -82,12 +83,9 @@ class _LoginScreenState extends State<LoginScreen> {
     _robot.succeed();
     await Future<void>.delayed(const Duration(milliseconds: 1200));
     if (!mounted) return;
-    await Navigator.of(context)
-        .push(MaterialPageRoute<void>(builder: (_) => const ProductsScreen()));
-    if (mounted) {
-      setState(() => isLoading = false);
-      _robot.reset();
-    }
+    Navigator.of(context).pushReplacement(
+      MaterialPageRoute<void>(builder: (_) => const ProductsScreen()),
+    );
   }
 
   Future<void> _onGoogleLogin() async {

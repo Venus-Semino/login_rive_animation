@@ -49,3 +49,14 @@ app.*.map.json
 
 # Kotlin build cache
 android/.kotlin/
+
+# Configuración local y credenciales (mantener archivos locales).
+/lib/firebase_options.dart
+.env
+.env.*
+.gemini.env
+android/key.properties
+*.jks
+*.keystore
+*service-account*.json
+*serviceAccount*.json

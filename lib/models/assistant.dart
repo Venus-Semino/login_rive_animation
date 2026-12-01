@@ -84,6 +84,11 @@ class AssistantConversation extends ChangeNotifier {
       _pending = null;
     } catch (e) {
       if (_disposed) return;
+      if (e is ApiException && e.statusCode == 400) {
+        // El texto rechazado tampoco debe bloquear el siguiente historial.
+        _messages.removeLast();
+        _pending = null;
+      }
       error = e is ApiException
           ? e.message
           : 'No se pudo conectar con PLAY Assistant. Puedes reintentar.';

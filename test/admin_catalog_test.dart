@@ -6,9 +6,43 @@ import 'package:http/http.dart' as http;
 import 'package:http/testing.dart';
 import 'package:login_rive_animation/services/api_service.dart';
 
-import 'storefront_test.dart' show mount, pumpUi;
+import 'storefront_test.dart' show mount, pumpUi, catalogApi;
 
 void main() {
+  testWidgets('ADMIN consulta y gestiona sin carrito ni opciones de compra', (
+    tester,
+  ) async {
+    final api = catalogApi(admin: true);
+    addTearDown(api.dispose);
+    await mount(tester, api);
+    expect(find.text('Carrito'), findsNothing);
+    expect(
+      tester
+          .widget<NavigationBar>(find.byType(NavigationBar))
+          .destinations
+          .length,
+      2,
+    );
+    await tester.tap(find.text('Juego 1').first);
+    await pumpUi(tester);
+    expect(find.text('Agregar al carrito'), findsNothing);
+    expect(find.byIcon(Icons.add_shopping_cart_outlined), findsNothing);
+    expect(find.text('Pagar'), findsNothing);
+    Navigator.of(tester.element(find.text('Existencias'))).pop();
+    await pumpUi(tester);
+    await tester.tap(find.text('Mi cuenta'));
+    await pumpUi(tester);
+    expect(find.text('Eliminar'), findsWidgets);
+    expect(
+      tester.widget<NavigationBar>(find.byType(NavigationBar)).selectedIndex,
+      1,
+    );
+    await tester.tap(find.text('Catálogo'));
+    await pumpUi(tester);
+    expect(find.text('Descubre'), findsOneWidget);
+    expect(tester.takeException(), isNull);
+    await tester.pumpWidget(const SizedBox());
+  });
   for (final linked in [false, true]) {
     testWidgets(
       linked
