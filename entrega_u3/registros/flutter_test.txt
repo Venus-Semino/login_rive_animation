@@ -1,0 +1,54 @@
+00:00 +0: loading /home/venus/UNI/frontend-aplicaciones/PROYECTO/login_videogame/test/login_robot_test.dart
+00:00 +0: /home/venus/UNI/frontend-aplicaciones/PROYECTO/login_videogame/test/login_robot_test.dart: Asset real: dimensiones, animaciones y máquina sin inputs heredados
+00:00 +1: /home/venus/UNI/frontend-aplicaciones/PROYECTO/login_videogame/test/login_robot_test.dart: Asset real: dimensiones, animaciones y máquina sin inputs heredados
+00:00 +2: /home/venus/UNI/frontend-aplicaciones/PROYECTO/login_videogame/test/login_robot_test.dart: Asset real: dimensiones, animaciones y máquina sin inputs heredados
+00:00 +3: /home/venus/UNI/frontend-aplicaciones/PROYECTO/login_videogame/test/login_robot_test.dart: Asset real: dimensiones, animaciones y máquina sin inputs heredados
+00:00 +4: /home/venus/UNI/frontend-aplicaciones/PROYECTO/login_videogame/test/login_robot_test.dart: Asset real: dimensiones, animaciones y máquina sin inputs heredados
+00:00 +5: /home/venus/UNI/frontend-aplicaciones/PROYECTO/login_videogame/test/login_robot_test.dart: Asset real: dimensiones, animaciones y máquina sin inputs heredados
+00:00 +6: /home/venus/UNI/frontend-aplicaciones/PROYECTO/login_videogame/test/login_robot_test.dart: Asset real: dimensiones, animaciones y máquina sin inputs heredados
+00:00 +7: /home/venus/UNI/frontend-aplicaciones/PROYECTO/login_videogame/test/login_robot_test.dart: Asset real: dimensiones, animaciones y máquina sin inputs heredados
+00:00 +8: /home/venus/UNI/frontend-aplicaciones/PROYECTO/login_videogame/test/login_robot_test.dart: Asset real: dimensiones, animaciones y máquina sin inputs heredados
+00:00 +9: /home/venus/UNI/frontend-aplicaciones/PROYECTO/login_videogame/test/login_robot_test.dart: Asset real: dimensiones, animaciones y máquina sin inputs heredados
+00:00 +10: /home/venus/UNI/frontend-aplicaciones/PROYECTO/login_videogame/test/login_robot_test.dart: Asset real: dimensiones, animaciones y máquina sin inputs heredados
+00:00 +11: /home/venus/UNI/frontend-aplicaciones/PROYECTO/login_videogame/test/login_robot_test.dart: Asset real: dimensiones, animaciones y máquina sin inputs heredados
+00:00 +12: /home/venus/UNI/frontend-aplicaciones/PROYECTO/login_videogame/test/login_robot_test.dart: Asset real: dimensiones, animaciones y máquina sin inputs heredados
+00:00 +13: /home/venus/UNI/frontend-aplicaciones/PROYECTO/login_videogame/test/login_robot_test.dart: Robot completo con ancho 240.0, sin errores de pintura
+00:01 +14: /home/venus/UNI/frontend-aplicaciones/PROYECTO/login_videogame/test/login_robot_test.dart: Robot completo con ancho 240.0, sin errores de pintura
+00:01 +15: /home/venus/UNI/frontend-aplicaciones/PROYECTO/login_videogame/test/login_robot_test.dart: Robot completo con ancho 240.0, sin errores de pintura
+00:01 +16: /home/venus/UNI/frontend-aplicaciones/PROYECTO/login_videogame/test/login_robot_test.dart: Robot completo con ancho 240.0, sin errores de pintura
+00:01 +17: /home/venus/UNI/frontend-aplicaciones/PROYECTO/login_videogame/test/login_robot_test.dart: Robot completo con ancho 240.0, sin errores de pintura
+00:01 +18: /home/venus/UNI/frontend-aplicaciones/PROYECTO/login_videogame/test/login_robot_test.dart: Robot completo con ancho 240.0, sin errores de pintura
+00:02 +19: /home/venus/UNI/frontend-aplicaciones/PROYECTO/login_videogame/test/storefront_checkout_test.dart: Aviso visible, badge de unidades, stock reactivo y compra confirmada sin duplicados
+00:03 +20: /home/venus/UNI/frontend-aplicaciones/PROYECTO/login_videogame/test/storefront_checkout_test.dart: Aviso visible, badge de unidades, stock reactivo y compra confirmada sin duplicados
+00:03 +21: /home/venus/UNI/frontend-aplicaciones/PROYECTO/login_videogame/test/storefront_checkout_test.dart: Aviso visible, badge de unidades, stock reactivo y compra confirmada sin duplicados
+00:03 +22: /home/venus/UNI/frontend-aplicaciones/PROYECTO/login_videogame/test/storefront_checkout_test.dart: Aviso visible, badge de unidades, stock reactivo y compra confirmada sin duplicados
+00:03 +23: /home/venus/UNI/frontend-aplicaciones/PROYECTO/login_videogame/test/storefront_checkout_test.dart: Aviso visible, badge de unidades, stock reactivo y compra confirmada sin duplicados
+00:05 +24: /home/venus/UNI/frontend-aplicaciones/PROYECTO/login_videogame/test/storefront_checkout_test.dart: Aviso visible, badge de unidades, stock reactivo y compra confirmada sin duplicados
+00:08 +25: /home/venus/UNI/frontend-aplicaciones/PROYECTO/login_videogame/test/storefront_checkout_test.dart: Aviso visible, badge de unidades, stock reactivo y compra confirmada sin duplicados
+00:10 +26: /home/venus/UNI/frontend-aplicaciones/PROYECTO/login_videogame/test/storefront_checkout_test.dart: Aviso visible, badge de unidades, stock reactivo y compra confirmada sin duplicados
+00:11 +27: /home/venus/UNI/frontend-aplicaciones/PROYECTO/login_videogame/test/session_navigation_test.dart: Logout desde catálogo raíz vuelve al login y retira rutas privadas
+00:11 +28: /home/venus/UNI/frontend-aplicaciones/PROYECTO/login_videogame/test/session_navigation_test.dart: Logout desde catálogo raíz vuelve al login y retira rutas privadas
+00:12 +29: /home/venus/UNI/frontend-aplicaciones/PROYECTO/login_videogame/test/session_navigation_test.dart: Logout desde catálogo raíz vuelve al login y retira rutas privadas
+00:12 +30: /home/venus/UNI/frontend-aplicaciones/PROYECTO/login_videogame/test/storefront_checkout_test.dart: Pulsaciones repetidas envían una sola compra mientras está pendiente
+00:12 +31: /home/venus/UNI/frontend-aplicaciones/PROYECTO/login_videogame/test/storefront_checkout_test.dart: Pulsaciones repetidas envían una sola compra mientras está pendiente
+00:14 +32: /home/venus/UNI/frontend-aplicaciones/PROYECTO/login_videogame/test/storefront_checkout_test.dart: Pulsaciones repetidas envían una sola compra mientras está pendiente
+00:15 +33: /home/venus/UNI/frontend-aplicaciones/PROYECTO/login_videogame/test/storefront_checkout_test.dart: Pulsaciones repetidas envían una sola compra mientras está pendiente
+00:16 +34: /home/venus/UNI/frontend-aplicaciones/PROYECTO/login_videogame/test/storefront_checkout_test.dart: Pulsaciones repetidas envían una sola compra mientras está pendiente
+00:16 +35: /home/venus/UNI/frontend-aplicaciones/PROYECTO/login_videogame/test/storefront_checkout_test.dart: Pulsaciones repetidas envían una sola compra mientras está pendiente
+00:16 +36: /home/venus/UNI/frontend-aplicaciones/PROYECTO/login_videogame/test/storefront_checkout_test.dart: Pulsaciones repetidas envían una sola compra mientras está pendiente
+00:17 +37: /home/venus/UNI/frontend-aplicaciones/PROYECTO/login_videogame/test/storefront_test.dart: Catálogo nativo sin desbordamientos en Size(320.0, 640.0)
+00:18 +38: /home/venus/UNI/frontend-aplicaciones/PROYECTO/login_videogame/test/storefront_test.dart: Catálogo nativo sin desbordamientos en Size(320.0, 640.0)
+00:20 +39: /home/venus/UNI/frontend-aplicaciones/PROYECTO/login_videogame/test/storefront_test.dart: Catálogo nativo sin desbordamientos en Size(320.0, 640.0)
+00:21 +40: /home/venus/UNI/frontend-aplicaciones/PROYECTO/login_videogame/test/storefront_test.dart: Catálogo nativo sin desbordamientos en Size(320.0, 640.0)
+00:22 +41: /home/venus/UNI/frontend-aplicaciones/PROYECTO/login_videogame/test/admin_catalog_test.dart: ADMIN consulta y gestiona sin carrito ni opciones de compra
+00:22 +42: /home/venus/UNI/frontend-aplicaciones/PROYECTO/login_videogame/test/admin_catalog_test.dart: ADMIN consulta y gestiona sin carrito ni opciones de compra
+00:23 +43: /home/venus/UNI/frontend-aplicaciones/PROYECTO/login_videogame/test/admin_catalog_test.dart: ADMIN consulta y gestiona sin carrito ni opciones de compra
+00:24 +44: /home/venus/UNI/frontend-aplicaciones/PROYECTO/login_videogame/test/admin_catalog_test.dart: ADMIN consulta y gestiona sin carrito ni opciones de compra
+00:25 +45: /home/venus/UNI/frontend-aplicaciones/PROYECTO/login_videogame/test/storefront_test.dart: Búsqueda conserva catálogo y carrito al cambiar de pestaña
+00:27 +46: /home/venus/UNI/frontend-aplicaciones/PROYECTO/login_videogame/test/storefront_test.dart: Búsqueda conserva catálogo y carrito al cambiar de pestaña
+00:28 +47: /home/venus/UNI/frontend-aplicaciones/PROYECTO/login_videogame/test/admin_catalog_test.dart: Eliminar conserva producto e informa de compras relacionadas
+00:29 +48: /home/venus/UNI/frontend-aplicaciones/PROYECTO/login_videogame/test/storefront_test.dart: Filtros en BottomSheet validan precios y aplican el rango
+00:29 +49: /home/venus/UNI/frontend-aplicaciones/PROYECTO/login_videogame/test/storefront_test.dart: Permiso del servidor habilita gestión solo para ADMIN
+00:30 +50: /home/venus/UNI/frontend-aplicaciones/PROYECTO/login_videogame/test/storefront_test.dart: La instancia original del secundario conserva 1 → 2 → 1
+00:30 +51: /home/venus/UNI/frontend-aplicaciones/PROYECTO/login_videogame/test/storefront_test.dart: El secundario ejecuta el desplazamiento real en su contenedor del catálogo
+00:34 +52: All tests passed!

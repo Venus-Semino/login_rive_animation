@@ -1,0 +1,555 @@
+Proyecto Integrador · Flutter + Firebase + Spring Boot
+☰
+🐻
+Proyecto Integrador
+/ Flutter + Firebase + Spring Boot
+Final: 1 dic (Rev: 2 dic)
+Tu avance:
+0 de 0
+Empieza aquí
+Resumen
+Antes de empezar
+¿Por qué importa la seguridad?
+Entregas
+Calendario
+Hito 1 · Entrega principal
+Hito 2 · Entrega final
+Puntos extra
+Apoyo
+Guías rápidas
+Uso de IA
+Cómo entregar
+Preguntas frecuentes
+Proyecto Integrador: tu app Flutter conectada a Firebase y a tu propia API de Spring Boot
+Durante las próximas semanas vas a convertir la app del osito en un producto completo: con registro de usuarios,
+      inicio de sesión seguro, un catálogo conectado a
+tu
+backend de Spring Boot e imágenes en la nube.
+      Las clases serán de
+taller y asesoría
+: trabajas a tu ritmo y resolvemos dudas juntos.
+–
+días para la entrega final
+Entrega en Teams: martes 1 de diciembre · Revisión presencial: miércoles 2 de diciembre
+Entregas
+2 hitos (20 + 30 pts)
+Hito 1 (20 pts)
+24 nov · Rev: 25 nov
+Hito 2 (30 pts)
+1 dic · Rev: 2 dic
+Ejecución
+Móvil (físico/emulador)
+✅ Usa el checklist
+Cada requisito de los hitos tiene una casilla. Márcala cuando lo termines: tu avance se guarda en este navegador y lo ves en el índice de la izquierda.
+Antes de empezar
+#
+Este proyecto continúa justo donde terminamos en clase. Verifica que ya tienes lo siguiente:
+Codelab básico terminado
+Tu app inicia sesión con Firebase, el osito celebra y se muestra la lista de productos de Spring Boot. Si no, repasa el
+Codelab: conecta Flutter a una API REST
+.
+Proyecto de Firebase con Authentication activo
+Proveedor "Correo electrónico/contraseña" habilitado y tus 4 llaves en
+lib/firebase_options.dart
+.
+Backend
+market-backend
+corriendo
+Spring Boot en el puerto
+8090
+, PostgreSQL encendido y
+@CrossOrigin
+configurado en los controladores.
+Repositorios en GitHub
+Uno para Flutter y otro para Spring Boot, sin credenciales expuestas.
+¿Por qué importa la seguridad en el Login?
+#
+Hoy tu pantalla de Login marca en rojo el campo que está mal: "Invalid email" o "Invalid password". Parece útil,
+      pero a un atacante le estás dando pistas. Si solo se marca la contraseña, sabe que
+el correo sí existe
+y puede concentrar ahí un ataque de fuerza bruta. Y si muestras las reglas del Regex, le das el patrón exacto para armar su diccionario de contraseñas.
+Por eso, en este proyecto vas a aplicar una regla clara:
+Pantalla
+¿Errores por campo?
+¿Qué mostrar?
+Login
+❌ No
+Un único mensaje genérico:
+"Credenciales inválidas. Verifica tu correo y contraseña."
+Registro
+✅ Sí
+Errores específicos por campo y las reglas de la contraseña, para ayudar a crear una cuenta válida.
+📚 Referencias oficiales
+OWASP Top 10 (2021) —
+A07:2021 Identification and Authentication Failures
+: las respuestas de autenticación no deben revelar si falló el usuario o la contraseña.
+OWASP Authentication Cheat Sheet
+(
+Authentication Responses & User Enumeration
+): el Login debe responder siempre con un mensaje genérico.
+OWASP Web Security Testing Guide —
+WSTG-IDNT-04
+(
+Testing for Account Enumeration
+): describe cómo un atacante descubre cuentas válidas a partir de mensajes distintos.
+En la industria:
+Firebase Auth activa por defecto la
+Email Enumeration Protection
+y devuelve un único código
+invalid-credential
+en lugar de distinguir entre
+user-not-found
+y
+wrong-password
+.
+Calendario de entregas
+#
+Inicio
+Codelab básico
+Login con Firebase + lista de productos de Spring Boot
+→
+Hito 1 ·
+Identidad segura y conexión (20 pts)
+Teams: mar 24 nov · Revisión presencial: mié 25 nov. OWASP, Registro, Recuperar contraseña, Logout y temática del cuatrimestre pasado
+→
+Hito 2 · Mar 1 dic (Rev. 2 dic)
+Entrega final (30 pts)
+Teams: mar 1 dic · Revisión presencial: mié 2 dic. Imágenes en Supabase +
+imageUrl
+, CRUD completo, Buscador, Configuración/Perfil y Google Sign-In
+🥇 Hito 1: Identidad segura y conexión con tu backend
+Teams: Mar 24 nov · Revisión: Mié 25 nov
+20 pts sobre calificación final
+Objetivo:
+completar el ciclo de cuenta en Firebase aplicando OWASP y dejar tu catálogo conectado a Spring Boot manteniendo la misma temática de tu proyecto del cuatrimestre pasado.
+A. Login seguro (OWASP)
+Quitar los errores por campo del Login
+Elimina
+errorText
+de los
+InputDecoration
+y la validación Regex de complejidad en
+login_screen.dart
+. Solo valida que los campos no estén vacíos.
+Mostrar un mensaje global único
+Cuando falle Firebase, muestra
+"Credenciales inválidas"
+en un
+SnackBar
+, banner o alerta, junto con la animación
+_trigFail
+del osito.
+Conservar el flujo de éxito
+Mantén el
+CircularProgressIndicator
+, la animación
+_trigSuccess
+con su espera y la navegación con
+Navigator.pushReplacement
+.
+B. Pantalla de Registro
+Crear
+SignUpScreen
+y conectarla
+El botón
+"Sign up"
+del Login debe navegar a ella con
+Navigator.push
+(para poder regresar).
+Validaciones por campo con indicaciones claras
+Correo institucional obligatorio (terminación
+@tecdesoftware.edu.mx
+) y contraseña con mínimo 8 caracteres, mayúscula, minúscula, número y símbolo. Muestra las reglas en pantalla y confirma la contraseña.
+Registrar en Firebase
+Usa
+FirebaseAuth.instance.createUserWithEmailAndPassword(...)
+. Al terminar, avisa al usuario y regresa al Login.
+C. Recuperar contraseña y cerrar sesión
+Hacer funcional "Forgot password?"
+Con un
+Dialog
+o pantalla sencilla, pide el correo y llama a
+FirebaseAuth.instance.sendPasswordResetEmail(email: ...)
+. Debe llegar el correo real.
+Botón de Cerrar sesión
+En el
+AppBar
+del catálogo, ejecuta
+await FirebaseAuth.instance.signOut()
+y regresa al
+LoginScreen
+.
+D. Temática de tu base de datos en Spring Boot
+Mantener la misma temática del cuatrimestre pasado
+La aplicación debe conservar obligatoriamente
+la misma temática que trabajaste el cuatrimestre pasado
+en tu base de datos PostgreSQL del proyecto
+market-backend
+, con un mínimo de
+10 productos
+registrados.
+Mostrar más datos en la lista
+Además de nombre, stock y precio, muestra la categoría:
+product['category']['category']
+.
+Credenciales protegidas
+lib/firebase_options.dart
+y
+application-dev.properties
+deben estar en el
+.gitignore
+y no aparecer en GitHub.
+Rúbrica del Hito 1 (20 puntos de la calificación final)
+Criterio
+Valor
+Login seguro según OWASP (mensaje global, animaciones, loading y navegación)
+5 pts
+Pantalla de Registro con validaciones y registro real en Firebase
+6 pts
+Recuperación de contraseña y cierre de sesión funcionando
+4 pts
+Misma temática del cuatrimestre pasado en Spring Boot (10+ productos) mostrando categoría
+3 pts
+Credenciales fuera de GitHub (
+.gitignore
+)
+2 pts
+Total Hito 1
+20 pts
+🏁 Hito 2: Entrega final
+Teams: Mar 1 dic · Revisión: Mié 2 dic
+30 pts sobre calificación final + extras
+Objetivo:
+entregar la aplicación móvil completa con columna
+imageUrl
+en Spring Boot e imágenes desde Supabase Storage, CRUD completo de productos, buscador/filtros, pantalla de configuración con gafete de perfil e inicio de sesión con Google.
+A. Imágenes con Supabase Storage + Columna
+imageUrl
+en Spring Boot
+Modificar el backend de Spring Boot (columna
+imageUrl
+)
+Es obligatorio agregar el atributo/columna
+imageUrl
+a la entidad
+Producto
+y a la clase de dominio
+Product
+(actualizando el mapper correspondiente en Spring Boot) para almacenar la URL de la imagen de cada producto en PostgreSQL.
+Bucket público en Supabase Storage y carga en Flutter
+En
+supabase.com
+crea un bucket público llamado
+productos
+, sube las imágenes de tus productos, guarda sus URLs públicas en la columna
+imageUrl
+de tu base de datos y muéstralas en Flutter con
+Image.network(product['imageUrl'], ...)
+incluyendo un
+errorBuilder
+. (Ver
+guía rápida
+.)
+B. Catálogo profesional, Buscador/Filtros y CRUD Completo
+Rediseñar el catálogo con apoyo de IA
+Reemplaza el
+ListTile
+por tarjetas modernas o un
+GridView
+que muestre imagen desde
+imageUrl
+, nombre, categoría, precio formateado e indicador de stock (por ejemplo,
+"Poco stock"
+en naranja si
+stock < 50
+).
+Buscador y/o filtros funcionando
+Integra en el catálogo una barra de búsqueda (
+SearchBar
+/
+TextField
+) para buscar productos por nombre y/o chips para filtrar por categoría correctamente.
+CRUD completo de productos conectado a Spring Boot
+Además de listar (
+GET
+), implementa desde la app de Flutter el alta de nuevos productos (
+POST
+), la edición/actualización de productos existentes (
+PUT
+) y la eliminación (
+DELETE
+), reflejándose en PostgreSQL.
+Error de red amigable con "Reintentar"
+Si Spring Boot está apagado, en lugar de
+ClientException: Failed to fetch
+muestra una vista de
+"Servidor no disponible"
+con un botón que vuelva a disparar la petición a la API.
+C. Pantalla de Configuración/Preferencias y Google Sign-In
+Gafete de perfil en Pantalla de Configuración o Preferencias
+Crea una pantalla de
+Configuración o Preferencias
+accesible desde tu app y aloja dentro de ella el gafete de perfil del usuario autenticado usando
+FirebaseAuth.instance.currentUser
+(mostrando correo, foto o avatar,
+UID
+, fecha de creación y opción de cerrar sesión).
+Inicio de sesión con Google funcionando
+Habilita el proveedor Google en Firebase y agrega el botón
+"Continuar con Google"
+en el Login. Al autenticarse, el osito celebra y la app navega al catálogo. (Ver
+guía rápida
+.)
+D. Demostración en Dispositivo Móvil y Revisión Presencial
+Demostración ejecutada en dispositivo móvil (físico o emulado)
+La demostración (tanto en el video de entrega en Teams como en la revisión presencial del miércoles 2 de diciembre) debe correr
+obligatoriamente en un dispositivo móvil (celular físico o emulador Android / simulador iOS, no en navegador web)
+. La duración sugerida del video es de 2 a 3 minutos, pero
+no hay ningún problema si se extiende un poco más
+debido a los tiempos de carga del emulador o del servidor.
+Rúbrica del Hito 2 (30 puntos de la calificación final)
+Criterio
+Valor
+Imágenes en Supabase Storage + columna
+imageUrl
+modificada en el backend de Spring Boot
+6 pts
+CRUD completo de productos (Crear, Leer, Actualizar, Eliminar) funcionando entre Flutter y Spring Boot
+7 pts
+Rediseño visual del catálogo con IA + vista amigable de error con botón "Reintentar"
+4 pts
+Buscador / filtros por categoría funcionando correctamente
+3 pts
+Gafete de perfil alojado dentro de la Pantalla de Configuración o Preferencias
+3 pts
+Inicio de sesión con Google integrado al flujo del osito
+4 pts
+Demostración completa en dispositivo móvil (físico o emulado) y revisión presencial
+3 pts
+Total Hito 2
+30 pts
+🎓 Liberación anticipada
+Si presentas y validas en asesoría
+todo
+el Hito 2 antes de la fecha límite, quedas liberado de las sesiones restantes. Aun así, sube tu entrega a Teams antes del martes 1 de diciembre.
+Puntos extra (opcionales, Hito 2)
+#
+¿Quieres llevar tu proyecto más lejos? Puedes sumar puntos adicionales en la entrega final con estos retos:
+🤖 Chatbot Asistente de Compras
++6 pts
+Integrar un chat consumiendo una API (como OpenAI o Gemini) al que le inyectes el contexto de tu catálogo. El bot debe ser capaz de responder preguntas en lenguaje natural sobre tu tienda, por ejemplo:
+'¿Cuál es el producto más barato de la categoría X?'
+o
+'Recomiéndame 3 cosas que cuesten menos de $500'
+.
+🎙️ Búsqueda por Voz o Escáner Visual
++3 pts
+Utilizar IA directamente en el dispositivo para facilitar la vida del usuario. Puedes integrar el paquete
+speech_to_text
+para que los usuarios busquen productos hablándole al micrófono, o usar
+Firebase ML Kit
+para escanear códigos de barras o reconocer objetos con la cámara y filtrarlos en tu catálogo.
+✨ Animaciones fluidas
++2 pts
+Integrar una animación adicional utilizando
+Rive Community
+o
+LottieFiles
+(por ejemplo, para la pantalla de carga, registro o lista vacía).
+Guías rápidas
+#
+🗂️ Imágenes en Supabase Storage + Columna
+imageUrl
+en Spring Boot
+Para este proyecto es
+obligatorio
+agregar el campo
+imageUrl
+en el backend de Spring Boot y conectarlo con las imágenes alojadas en Supabase Storage:
+En Spring Boot:
+agrega el atributo
+imageUrl
+(
+String
+) en la entidad
+Producto
+(con su columna en PostgreSQL) y en la clase de dominio
+Product
+, asegurándote de mapearlo en
+ProductMapper
+.
+En Supabase:
+entra a
+Storage → New bucket
+→ nómbralo
+productos
+→ activa
+Public bucket
+y sube las imágenes de tus productos.
+Copia la URL pública (
+Get URL
+) de cada imagen en Supabase, guárdala en el campo
+imageUrl
+de tu producto y muéstrala en Flutter:
+Image.network(
+  product['imageUrl'] ?? '',
+  height: 120,
+  fit: BoxFit.cover,
+  errorBuilder: (context, error, stack) => const Icon(Icons.image_not_supported),
+)
+🔐 Google Sign-In (en Dispositivo Móvil)
+Plataforma móvil
+Qué necesitas
+Android (físico o emulador)
+Habilitar Google en Firebase, registrar tu app Android en Firebase con la huella
+SHA-1
+de tu computadora (
+keytool
+o
+./gradlew signingReport
+), descargar
+google-services.json
+y usar el paquete
+google_sign_in
+junto con
+FirebaseAuth.instance.signInWithCredential(...)
+.
+iOS (físico o simulador)
+Habilitar Google en Firebase, registrar tu app iOS en Firebase, agregar
+GoogleService-Info.plist
+y el
+URL scheme
+(
+REVERSED_CLIENT_ID
+) en Xcode, y usar el paquete
+google_sign_in
+.
+🌐 Recordatorio de conexión con Spring Boot
+Dónde corre tu app
+baseUrl
+Emulador Android
+http://10.0.2.2:8090
+Simulador iOS
+http://localhost:8090
+Celular físico (misma red Wi-Fi)
+http://IP_DE_TU_PC:8090
+Uso de Inteligencia Artificial
+#
+Puedes (y se recomienda) usar Gemini, Claude, ChatGPT o cualquier herramienta gratuita, sobre todo para el diseño visual y para investigar paquetes nuevos. Las reglas son simples:
+✅ Úsala para
+Proponer diseños de tarjetas, paletas de color, investigar
+firebase_auth
+o
+google_sign_in
+, entender errores y explicarte código.
+⚠️ Cuidado con
+Pegar tu proyecto completo y dejar que lo reescriba. Puede romper el osito o cambiar tu estructura. Pide cambios pequeños y revísalos.
+🎤 Debes poder explicarlo
+En la revisión te preguntaré cómo funciona tu código. Si no puedes explicar una parte, no cuenta como entregada.
+🔒 Nunca compartas tus llaves
+No pegues en la IA el contenido de
+firebase_options.dart
+,
+application-dev.properties
+ni tus llaves de Supabase.
+Cómo entregar en Teams
+#
+Cada hito tiene su propia asignación en Microsoft Teams y su revisión presencial al día siguiente. Adjunta en Teams:
+Enlace al repositorio de GitHub de
+Flutter
+.
+Enlace al repositorio de GitHub de
+Spring Boot
+(con la modificación de
+imageUrl
+en el Hito 2).
+Hito 1 (Entrega en Teams: martes 24 de noviembre · Revisión presencial: miércoles 25 de noviembre):
+capturas o un video corto (máx. 1 min) en
+dispositivo móvil (físico o emulado)
+mostrando el registro de un usuario en Firebase, el mensaje global de error en el Login y el correo de recuperación recibido. Tu repositorio de Flutter debe demostrar trabajo progresivo con
+al menos 3 commits realizados en 3 días diferentes
+previos a la entrega.
+Hito 2 (Entrega en Teams: martes 1 de diciembre · Revisión presencial: miércoles 2 de diciembre):
+captura de tu bucket en Supabase y el video de demostración ejecutándose
+sí o sí en dispositivo móvil (físico o emulado)
+. El límite sugerido es de 2 a 3 minutos, pero
+no hay mayor problema si tarda un poco más
+porque no cargue tan rápido la demostración. Tu repositorio debe mostrar
+al menos 4 commits adicionales realizados en 3 días diferentes
+(posteriores a la fecha de entrega del Hito 1), es decir, en total deben haber
+al menos 7 commits en al menos 6 días diferentes
+.
+📌 Antes de entregar, revisa
+Que la demostración corra en un
+dispositivo móvil (físico o emulador)
+.
+Que el repositorio sea público o que tu profesor tenga acceso.
+Que
+no
+se vean
+firebase_options.dart
+ni
+application-dev.properties
+en GitHub.
+Que tu último commit sea anterior a la fecha límite en Teams.
+Que tu repositorio cumpla con la regla de commits mínimos por hito. No se evaluarán proyectos subidos de golpe en un solo día.
+Preguntas frecuentes
+#
+¿Qué pasa si mi video de demostración pasa de los 3 minutos porque tarda en cargar el emulador o la API?
+No hay ningún problema si el video dura un poco más debido a los tiempos de carga. Lo importante es que se aprecie el flujo completo corriendo en un
+dispositivo móvil (físico o emulado)
+.
+En el emulador Android no carga nada
+Cambia
+baseUrl
+a
+http://10.0.2.2:8090
+y revisa que
+AndroidManifest.xml
+tenga el permiso
+INTERNET
+y
+android:usesCleartextTraffic="true"
+.
+El registro falla con
+email-already-in-use
+o
+weak-password
+En el Registro
+sí
+puedes mostrar mensajes específicos según
+e.code
+de
+FirebaseAuthException
+. Solo en el Login debe ser un mensaje genérico.
+No me llega el correo de recuperación
+Revisa la carpeta de spam y que el correo exista en
+Authentication → Usuarios
+. Por la protección contra enumeración, Firebase no marca error si el correo no existe.
+¿Cómo configuro Google Sign-In en el emulador Android o celular físico?
+Debes registrar tu app Android en Firebase con la huella
+SHA-1
+de tu computadora (puedes obtenerla con
+./gradlew signingReport
+dentro de la carpeta
+android/
+), descargar el archivo
+google-services.json
+en
+android/app/
+y usar el paquete
+google_sign_in
+.
+Las imágenes de Supabase no se ven
+Verifica que el bucket sea
+público
+, que la URL guardada en la columna
+imageUrl
+de PostgreSQL abra correctamente en un navegador y que tu mapper de Spring Boot esté incluyendo el campo
+imageUrl
+.
+¿Puedo cambiar de temática o usar imágenes sin modificar Spring Boot?
+No. Debes mantener la misma temática que trabajaste el cuatrimestre pasado y es obligatorio agregar la columna
+imageUrl
+en tu backend de Spring Boot.
+Proyecto Integrador · Flutter + Firebase + Spring Boot · Dudas en las asesorías o por Teams.

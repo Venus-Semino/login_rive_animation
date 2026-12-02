@@ -1,0 +1,38 @@
+ENTREGA U3 / HITO 2 — 1 de diciembre de 2026
+
+Archivos finales:
+- Portafolio_U3_Frontend_ENTREGA.docx: 57 páginas, índice y campos actualizados con LibreOffice; también se incluye PDF de revisión.
+- Hito_2_Demostracion_Venus_Semino.mp4: 4:28 aprox., H.264, 720x1560, 30 fps, sin audio; títulos y grabaciones reales del Galaxy A24.
+- Matriz_requisitos_evidencias.csv: requisito oficial, páginas, captura/sección, minuto y estado.
+
+Verificación:
+- Flutter analyze: sin incidencias. 52 pruebas Flutter aprobadas.
+- Backend: 83 casos reportados, 81 ejecutados, 2 omitidos, cero fallos. PostgreSQL temporal aislado.
+- Gemini real: respuesta HTTP 200, source=gemini y recomendaciones del catálogo PostgreSQL.
+- CRUD real desde ADMIN: producto temporal ID 19 creado, editado y eliminado.
+- Compra simulada #12: una unidad del producto temporal ID 20 por $1.50 MXN; stock inicial 3, final 2. No hubo cobro real.
+- Los once videojuegos originales permanecen exactamente iguales. El producto temporal de compra y su historial se conservan.
+- La app normal quedó instalada con sesión cerrada; PostgreSQL y Spring Boot se utilizaron en 5432/8080 con túnel USB.
+- No se modificó código fuente durante esta preparación; no se hicieron commits ni push.
+
+Pendientes que no se presentan como aprobados:
+1. Google Sign-In falló en el teléfono. La configuración Android actual no contiene clientes OAuth Android/Web y la compilación no recibió GOOGLE_SERVER_CLIENT_ID. Revisar proveedor Google en Firebase, registrar SHA-1/SHA-256 de firma y obtener el google-services.json correcto. No se cambió esa configuración ni el código.
+   SHA-1 de firma observada: f98e62c3e0962241b89f6105b7a05b9393d93078.
+2. La usuaria confirmó que recibió el correo de recuperación y utilizó el enlace; ella añadirá la captura del correo. Se grabó la solicitud y su confirmación en la app.
+3. Falta captura del panel del bucket Supabase. Las imágenes públicas del bucket productos sí fueron verificadas; una URL respondió HTTP 200.
+4. Los repositorios tienen cambios locales sin publicar. El historial local Flutter cumple los mínimos de días/commits; la entrega no publica la versión ni audita todo el historial remoto de credenciales.
+5. Faltan evidencias personales de repasos y actividades extra de U3. No se inventaron resultados.
+6. La revisión presencial del 2 de diciembre queda pendiente.
+7. La comprobación adicional de compra ADMIN mediante token real no se ejecutó: la revisión automática rechazó extraer el token de preferencias privadas. Se verificaron la UI sin carrito y las pruebas de permisos existentes. Las escrituras de CLIENTE real se rechazaron con HTTP 401; no se afirma que esa comprobación devolviera 403.
+8. Voz/escáner no están implementados y son opcionales.
+
+Herramientas:
+- FFmpeg estaba instalado.
+- scrcpy no estaba instalado. En Arch Linux: sudo pacman -S scrcpy
+- Para instalar FFmpeg en Arch si hiciera falta: sudo pacman -S ffmpeg
+- Se usó ADB screenrecord; no se requirió scrcpy.
+
+Fuente oficial consultada y guardada en registros/rubrica_oficial.html:
+https://proyecto-integrador-font-mobile-26-3.netlify.app/
+
+Los segmentos brutos y scripts de preparación quedaron fuera de la carpeta de entrega, en /tmp/venus-entrega-work, para no compartir selectores de cuentas ni tomas descartadas.

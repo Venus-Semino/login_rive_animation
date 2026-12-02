@@ -1,0 +1,6 @@
+{
+  "oauth_android_configurados": 0,
+  "oauth_web_configurados": 0,
+  "server_client_id_en_compilacion": false,
+  "estado": "Fallo observado; configuración OAuth incompleta. No se alteró código ni permisos."
+}

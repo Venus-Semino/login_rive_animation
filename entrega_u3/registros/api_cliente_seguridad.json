@@ -1,0 +1,24 @@
+[
+  {
+    "metodo": "GET",
+    "ruta": "/auth/me",
+    "http": 200,
+    "canManageCatalog": false
+  },
+  {
+    "metodo": "GET",
+    "ruta": "/videogames",
+    "http": 200,
+    "productos": 11
+  },
+  {
+    "metodo": "POST",
+    "ruta": "/videogames",
+    "http": 401
+  },
+  {
+    "metodo": "DELETE",
+    "ruta": "/videogames/2147483647",
+    "http": 401
+  }
+]

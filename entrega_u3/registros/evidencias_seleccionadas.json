@@ -1,0 +1,147 @@
+[
+  {
+    "file": "01_login_inicial",
+    "title": "Inicio y robot Rive",
+    "description": "Pantalla de acceso de la aplicación normal en el Samsung Galaxy A24 físico."
+  },
+  {
+    "file": "02_login_error_global",
+    "title": "Login seguro: mensaje global",
+    "description": "Validación de campos vacíos: mensaje Credenciales inválidas y animación de fallo. Los rechazos posteriores de Firebase también conservaron el mensaje genérico."
+  },
+  {
+    "file": "03_registro_formulario",
+    "title": "Registro institucional",
+    "description": "Formulario con correo institucional, reglas de contraseña y confirmación."
+  },
+  {
+    "file": "04_registro_validaciones",
+    "title": "Validaciones por campo",
+    "description": "Registro vacío rechazado con errores específicos por campo."
+  },
+  {
+    "file": "06_registro_cuenta_creada",
+    "title": "Cuenta creada en Firebase",
+    "description": "Fotograma real extraído a los 4,5 segundos del segmento 02: se observa Cuenta creada. Inicia sesión para continuar. La contraseña permanece oculta."
+  },
+  {
+    "file": "13_servidor_no_disponible",
+    "title": "Error de red y opción de reintentar",
+    "description": "La cuenta temporal accedió desde la app; al no responder Spring Boot se mostró Servidor no disponible con Reintentar. Tras reiniciar el backend, el botón recuperó el catálogo."
+  },
+  {
+    "file": "14_catalogo_cliente_real",
+    "title": "Catálogo real e imágenes de Supabase",
+    "description": "Once videojuegos recibidos desde Spring Boot/PostgreSQL. Imágenes desde el bucket público productos de Supabase; tarjetas con plataforma, precio y stock."
+  },
+  {
+    "file": "15_busqueda_mario",
+    "title": "Búsqueda por nombre",
+    "description": "Búsqueda Mario en el catálogo real desde la aplicación Android."
+  },
+  {
+    "file": "16_filtro_categoria",
+    "title": "Filtro de categoría",
+    "description": "Selección de Acción en el catálogo real; se muestran God of War Ragnarök y Marvel's Spider-Man 2."
+  },
+  {
+    "file": "17b_perfil_uid",
+    "title": "Gafete de perfil CLIENTE",
+    "description": "Cuenta temporal Firebase: correo, avatar, fecha de creación, UID expandido y Cerrar sesión en Mi cuenta."
+  },
+  {
+    "file": "18_asistente_bienvenida",
+    "title": "Robot interactivo y PLAY Assistant",
+    "description": "El robot del encabezado abrió la conversación nativa de PLAY Assistant, con sugerencias de consulta."
+  },
+  {
+    "file": "19_asistente_respuesta",
+    "title": "Respuesta real de Gemini",
+    "description": "Consulta de disponibilidad a Gemini, con recomendaciones basadas en el catálogo real. La comprobación adicional autenticada respondió HTTP 200, source=gemini y un videojuego para la consulta del más barato; véase registros/gemini_respuesta_real.json."
+  },
+  {
+    "file": "20_cierre_sesion",
+    "title": "Cierre de sesión CLIENTE",
+    "description": "Regreso al login tras cerrar la sesión desde Mi cuenta. La sesión de prueba no conserva acceso al catálogo al salir."
+  },
+  {
+    "file": "21_google_error",
+    "title": "Google Sign-In: comprobación pendiente",
+    "description": "El acceso real mostró No se pudo iniciar sesión con Google. El google-services.json Android actual contiene cero clientes OAuth Android y cero clientes OAuth Web; el APK no se compiló con GOOGLE_SERVER_CLIENT_ID. Se registra como configuración incompleta, sin presentar el acceso como aprobado."
+  },
+  {
+    "file": "22_admin_catalogo",
+    "title": "ADMIN: catálogo sin compra",
+    "description": "Sesión administradora real: solo Catálogo y Mi cuenta, sin pestaña Carrito. La identidad y sus permisos provienen de Firebase y del backend."
+  },
+  {
+    "file": "23_admin_gestion",
+    "title": "ADMIN: gestión de videojuegos",
+    "description": "Pantalla Mi cuenta con gestión de productos y botón Nuevo videojuego. El CLIENTE de prueba no tenía estos controles."
+  },
+  {
+    "file": "26_producto_temporal_formulario",
+    "title": "Crear un videojuego temporal",
+    "description": "Formulario real: DEMO_U3_CRUD_1935, precio $10.00, tres unidades, categoría DemoU3, plataforma y URL pública de Supabase."
+  },
+  {
+    "file": "27_producto_temporal_creado",
+    "title": "Persistencia del alta en PostgreSQL",
+    "description": "Producto temporal creado desde Flutter. La consulta de solo lectura confirmó ID 19, precio 10.00 y stock 3."
+  },
+  {
+    "file": "30_producto_temporal_editado",
+    "title": "Edición persistida",
+    "description": "El mismo producto ID 19 se actualizó desde Flutter: precio 11.50 y stock 4. La consulta PostgreSQL confirmó ambos cambios."
+  },
+  {
+    "file": "31_eliminar_confirmacion",
+    "title": "Confirmación de eliminación",
+    "description": "El diálogo identifica explícitamente DEMO_U3_CRUD_1935. No se seleccionó ningún videojuego original."
+  },
+  {
+    "file": "32_producto_temporal_eliminado",
+    "title": "Producto temporal eliminado",
+    "description": "Tras confirmar, la app informó Videojuego eliminado y PostgreSQL devolvió cero filas para ese nombre. Los once videojuegos originales siguieron idénticos."
+  },
+  {
+    "file": "34_registro_validaciones_video",
+    "title": "Registro: validación antes del envío",
+    "description": "Captura complementaria obtenida durante la grabación: se impide el registro vacío y se muestran errores por campo."
+  },
+  {
+    "file": "36_recuperacion_confirmacion",
+    "title": "Solicitud de recuperación",
+    "description": "Firebase aceptó la solicitud y la app mostró la confirmación genérica. La usuaria confirmó haber recibido y usado el enlace; la captura del correo la aportará ella, fuera de esta sesión."
+  },
+  {
+    "file": "38_detalle_producto_prueba",
+    "title": "CLIENTE: detalle y compra habilitada",
+    "description": "Detalle del producto temporal de compra: precio $1.50, categoría DemoU3, plataforma y tres unidades. El botón Agregar al carrito está disponible para CLIENTE."
+  },
+  {
+    "file": "40_carrito_prueba",
+    "title": "Carrito del CLIENTE",
+    "description": "Solo se agregó DEMO_U3_COMPRA_1939: una unidad, subtotal y total $1.50 MXN; la pantalla identifica Compra simulada · Sin cobros reales."
+  },
+  {
+    "file": "41_carrito_limite_stock",
+    "title": "Carrito: cantidades y límite de stock",
+    "description": "Se aumentó la selección hasta tres unidades disponibles. No se reservó ni modificó stock en esta etapa; se volvió a una unidad antes de pagar."
+  },
+  {
+    "file": "43_compra_confirmacion",
+    "title": "Compra simulada confirmada",
+    "description": "Recibo real #12 por $1.50 MXN y una unidad del producto temporal ID 20. PostgreSQL confirmó la línea de compra y el stock bajó de tres a dos. El robot ejecutó la animación de éxito."
+  },
+  {
+    "file": "44_carrito_vacio_despues_compra",
+    "title": "Consulta final del carrito vacío",
+    "description": "Se abrió Carrito al terminar el recorrido, tras volver a acceder con la cuenta temporal, y se comprobó que la selección estaba vacía. Esta captura no se utiliza por sí sola para demostrar la atomicidad de la compra; esa comprobación corresponde al recibo, PostgreSQL y las pruebas automatizadas."
+  },
+  {
+    "file": "45_login_final",
+    "title": "Cierre de sesión al terminar",
+    "description": "La cuenta temporal se cerró y se regresó al login. La aplicación quedó instalada como aplicación normal, no como ejecutable de pruebas."
+  }
+]

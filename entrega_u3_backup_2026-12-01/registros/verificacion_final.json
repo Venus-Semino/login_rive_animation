@@ -1,0 +1,31 @@
+{
+  "fecha": "2026-12-01",
+  "rama": "ProyectoVideojuego",
+  "codigo_fuente_modificado": [],
+  "commits_realizados": 0,
+  "push_realizados": 0,
+  "flutter_pruebas_aprobadas": 52,
+  "backend_casos_reportados": 83,
+  "backend_ejecutados": 81,
+  "backend_omitidos": 2,
+  "backend_fallos": 0,
+  "word_paginas": 57,
+  "video_segundos": 267.933333,
+  "integridad_originales": {
+    "originales": 11,
+    "comparados": 11,
+    "sin_cambios": true
+  },
+  "producto_temporal_crud_id": 19,
+  "producto_temporal_crud_eliminado": true,
+  "producto_temporal_compra_id": 20,
+  "producto_temporal_compra_stock_inicial": 3,
+  "producto_temporal_compra_stock_final": 2,
+  "compra_simulada_id": 12,
+  "compra_simulada_total_mxn": 1.5,
+  "compra_simulada_cantidad": 1,
+  "google_signin": "Fallo observado; pendiente configuración OAuth",
+  "captura_correo": "La usuaria confirmó recepción y uso del enlace; aportará la captura",
+  "captura_bucket_supabase": "Pendiente del panel; URL pública productos verificada con HTTP 200",
+  "nota_revision_automatica": "Se rechazó extraer el token de las preferencias privadas para una comprobación API ADMIN. No se ejecutó la extracción; se usaron UI y pruebas existentes."
+}

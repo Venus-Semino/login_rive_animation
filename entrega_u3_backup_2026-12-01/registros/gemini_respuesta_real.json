@@ -1,0 +1,17 @@
+{
+  "message": "El videojuego de menor precio que cumple estos requisitos es Terraria, a $123.99 MXN.",
+  "products": [
+    {
+      "id": 17,
+      "name": "Terraria",
+      "price": 123.99,
+      "category": "Sandbox",
+      "platform": "PC",
+      "stock": 16,
+      "imageUrl": "https://ahyvwepvaergvxopyfjt.supabase.co/storage/v1/object/public/productos/terraria.jpg",
+      "consoleId": 4
+    }
+  ],
+  "source": "gemini",
+  "http": 200
+}

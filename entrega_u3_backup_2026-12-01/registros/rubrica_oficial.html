@@ -1,0 +1,628 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<!-- This site is hosted on Netlify. Anyone can build and deploy a site
+     like this one for free: https://netlify.new/?utm_campaign=loops&utm_source=ai-legible&utm_medium=owned&utm_content=comment&utm_id=6888ac7a-3a96-4a84-b3ff-615b3f2e3d8b
+     Netlify hosting facts for this site: static/SSR served via Netlify Edge. -->
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Proyecto Integrador · Flutter + Firebase + Spring Boot</title>
+<style>
+  :root {
+    --bg: #ffffff;
+    --bg-soft: #f6f8fa;
+    --text: #1f2328;
+    --muted: #59636e;
+    --border: #d1d9e0;
+    --primary: #0969da;
+    --primary-soft: #ddf4ff;
+    --ok: #1a7f37;
+    --ok-soft: #dafbe1;
+    --warn: #9a6700;
+    --warn-soft: #fff8c5;
+    --err: #cf222e;
+    --err-soft: #ffebe9;
+    --imp: #8250df;
+    --imp-soft: #fbefff;
+    --code-bg: #eff1f3;
+    --sidebar-w: 280px;
+    --header-h: 60px;
+  }
+  * { box-sizing: border-box; }
+  html { scroll-behavior: smooth; scroll-padding-top: calc(var(--header-h) + 20px); }
+  body {
+    margin: 0;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "Noto Sans", Helvetica, Arial, sans-serif;
+    color: var(--text); background: var(--bg);
+    line-height: 1.7; font-size: 16px;
+  }
+
+  /* ---------- Header ---------- */
+  header {
+    position: fixed; top: 0; left: 0; right: 0; height: var(--header-h);
+    display: flex; align-items: center; gap: 14px; padding: 0 24px;
+    background: rgba(255,255,255,.92); backdrop-filter: blur(8px);
+    border-bottom: 1px solid var(--border); z-index: 30;
+  }
+  header .logo {
+    width: 32px; height: 32px; border-radius: 8px;
+    background: linear-gradient(135deg, #02569b, #13b9fd);
+    color: #fff; display: grid; place-items: center; font-size: 17px;
+  }
+  header .title { font-weight: 600; font-size: 15px; }
+  header .crumb { color: var(--muted); font-size: 14px; }
+  header .spacer { flex: 1; }
+  header .tag { font-size: 12px; font-weight: 600; color: var(--err); background: var(--err-soft); border-radius: 999px; padding: 3px 12px; white-space: nowrap; }
+  #menuBtn { display: none; background: none; border: 1px solid var(--border); border-radius: 6px; padding: 4px 10px; font-size: 16px; cursor: pointer; }
+
+  /* ---------- Sidebar ---------- */
+  aside {
+    position: fixed; top: var(--header-h); bottom: 0; left: 0; width: var(--sidebar-w);
+    border-right: 1px solid var(--border); background: var(--bg-soft);
+    overflow-y: auto; padding: 24px 16px; z-index: 20;
+  }
+  aside .group { font-size: 12px; font-weight: 600; text-transform: uppercase; letter-spacing: .06em; color: var(--muted); margin: 0 10px 8px; }
+  aside ul { list-style: none; margin: 0 0 22px; padding: 0; }
+  aside a { display: block; padding: 6px 10px; border-radius: 6px; color: var(--text); text-decoration: none; font-size: 14px; }
+  aside a.sub { padding-left: 24px; font-size: 13.5px; color: var(--muted); }
+  aside a:hover { background: #eaeef2; }
+  aside a.active { background: var(--primary-soft); color: var(--primary); font-weight: 600; }
+  .side-progress { margin: 0 10px 22px; font-size: 13px; color: var(--muted); }
+  .side-progress .bar { height: 8px; background: #e1e4e8; border-radius: 999px; overflow: hidden; margin-top: 6px; }
+  .side-progress .fill { height: 100%; width: 0; background: var(--ok); transition: width .3s; }
+
+  /* ---------- Content ---------- */
+  main { margin-left: var(--sidebar-w); padding: calc(var(--header-h) + 40px) 56px 80px; }
+  .content { max-width: 880px; }
+  .content > section { margin-bottom: 60px; }
+  h1 { font-size: 34px; line-height: 1.25; margin: 0 0 12px; letter-spacing: -.01em; }
+  h2 { font-size: 24px; margin: 0 0 16px; padding-bottom: 8px; border-bottom: 1px solid var(--border); }
+  h3 { font-size: 19px; margin: 30px 0 10px; }
+  h4 { font-size: 14px; margin: 24px 0 8px; color: var(--muted); text-transform: uppercase; letter-spacing: .05em; }
+  p { margin: 0 0 14px; }
+  ul, ol { padding-left: 22px; margin: 0 0 14px; }
+  li { margin: 4px 0; }
+  a { color: var(--primary); }
+  code {
+    font-family: ui-monospace, SFMono-Regular, "SF Mono", Menlo, Consolas, monospace;
+    font-size: 0.86em; background: var(--code-bg); padding: 2px 6px; border-radius: 6px;
+    word-break: break-word;
+  }
+  pre {
+    background: #1f2328; color: #e6edf3; border-radius: 8px; padding: 14px 16px; overflow-x: auto;
+    font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 13.5px; line-height: 1.55; margin: 12px 0 16px;
+  }
+  pre code { background: none; padding: 0; color: inherit; font-size: inherit; }
+  .lead { font-size: 18px; color: var(--muted); margin-bottom: 24px; }
+  .anchor { color: var(--border); text-decoration: none; margin-left: 6px; opacity: 0; transition: opacity .15s; }
+  h2:hover .anchor { opacity: 1; }
+
+  /* ---------- Meta ---------- */
+  .meta { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 12px; margin: 24px 0 8px; }
+  .meta div { border: 1px solid var(--border); border-radius: 10px; padding: 14px 16px; }
+  .meta .k { font-size: 12px; text-transform: uppercase; letter-spacing: .05em; color: var(--muted); }
+  .meta .v { font-size: 17px; font-weight: 600; margin-top: 2px; }
+
+  .countdown {
+    display: flex; align-items: center; gap: 16px; flex-wrap: wrap;
+    border: 1px solid #ffcecb; background: var(--err-soft); border-radius: 12px; padding: 16px 20px; margin: 20px 0;
+  }
+  .countdown .big { font-size: 30px; font-weight: 700; color: var(--err); line-height: 1; }
+  .countdown .txt { color: var(--text); }
+  .countdown .txt small { display: block; color: var(--muted); }
+
+  /* ---------- Callouts ---------- */
+  .callout { border-left: 4px solid; border-radius: 6px; padding: 14px 18px; margin: 18px 0; }
+  .callout .ct { font-weight: 600; margin-bottom: 6px; }
+  .callout ul, .callout p:last-child { margin-bottom: 0; }
+  .callout.important { border-color: var(--imp); background: var(--imp-soft); }
+  .callout.important .ct { color: var(--imp); }
+  .callout.note { border-color: var(--primary); background: var(--primary-soft); }
+  .callout.note .ct { color: var(--primary); }
+  .callout.tip { border-color: var(--ok); background: var(--ok-soft); }
+  .callout.tip .ct { color: var(--ok); }
+  .callout.warn { border-color: var(--warn); background: var(--warn-soft); }
+  .callout.warn .ct { color: var(--warn); }
+
+  /* ---------- Timeline ---------- */
+  .timeline { display: grid; grid-template-columns: 1fr auto 1fr auto 1fr; gap: 10px; margin: 20px 0 8px; }
+  .milestone {
+    border: 1px solid var(--border); border-radius: 12px; padding: 16px; text-decoration: none; color: inherit;
+    transition: border-color .15s, box-shadow .15s, transform .15s; background: var(--bg);
+  }
+  a.milestone:hover { border-color: var(--primary); box-shadow: 0 4px 14px rgba(9,105,218,.12); transform: translateY(-2px); }
+  .milestone .wk { font-size: 12px; font-weight: 600; color: var(--primary); text-transform: uppercase; letter-spacing: .05em; }
+  .milestone.final .wk { color: var(--err); }
+  .milestone.start .wk { color: var(--muted); }
+  .milestone .nm { font-weight: 600; margin: 4px 0 6px; }
+  .milestone .ds { font-size: 13.5px; color: var(--muted); line-height: 1.5; }
+  .timeline .arrow { display: grid; place-items: center; color: var(--muted); font-size: 20px; }
+
+  /* ---------- Hito ---------- */
+  .hito { border: 1px solid var(--border); border-radius: 12px; padding: 26px 28px; margin: 24px 0; }
+  .hito.final { border-color: #ffcecb; }
+  .hito h3 { margin-top: 0; display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+  .badge { font-size: 12px; font-weight: 600; border-radius: 999px; padding: 2px 10px; }
+  .badge.h1 { background: var(--primary-soft); color: var(--primary); }
+  .badge.h2 { background: var(--err-soft); color: var(--err); }
+  .badge.pts { background: var(--bg-soft); color: var(--muted); border: 1px solid var(--border); }
+  .objective { background: var(--bg-soft); border-radius: 8px; padding: 12px 16px; margin: 10px 0 18px; }
+
+  /* Checklist interactivo */
+  .tasks { list-style: none; padding: 0; margin: 0 0 16px; }
+  .tasks li { margin: 0; }
+  .tasks label {
+    display: flex; gap: 12px; align-items: flex-start; cursor: pointer;
+    padding: 10px 12px; border-radius: 8px; transition: background .15s;
+  }
+  .tasks label:hover { background: var(--bg-soft); }
+  .tasks input { margin-top: 6px; width: 17px; height: 17px; accent-color: var(--ok); flex: 0 0 auto; cursor: pointer; }
+  .tasks .body { flex: 1; }
+  .tasks .body strong { display: block; }
+  .tasks .body span { color: var(--muted); font-size: 15px; }
+  .tasks input:checked + .body strong { color: var(--ok); text-decoration: line-through; text-decoration-thickness: 1px; }
+  .hito-progress { font-size: 13px; color: var(--muted); margin: -6px 0 14px; }
+
+  /* ---------- Table ---------- */
+  .table-wrap { overflow-x: auto; margin: 16px 0; border: 1px solid var(--border); border-radius: 10px; }
+  table { border-collapse: collapse; width: 100%; font-size: 14.5px; }
+  th, td { padding: 11px 14px; text-align: left; vertical-align: top; border-bottom: 1px solid var(--border); }
+  th { background: var(--bg-soft); font-weight: 600; }
+  tr:last-child td { border-bottom: none; }
+  td.pts { text-align: right; font-weight: 600; white-space: nowrap; }
+  tr.total td { background: var(--bg-soft); font-weight: 700; }
+
+  /* ---------- Cards ---------- */
+  .cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 14px; margin: 16px 0; }
+  .card { border: 1px solid var(--border); border-radius: 10px; padding: 16px 18px; }
+  .card .ttl { font-weight: 600; margin-bottom: 6px; display: flex; justify-content: space-between; gap: 8px; }
+  .card .ttl .badge { flex: 0 0 auto; align-self: flex-start; }
+  .card p { margin: 0; color: var(--muted); font-size: 15px; }
+
+  details { border: 1px solid var(--border); border-radius: 10px; margin: 10px 0; }
+  details summary { cursor: pointer; padding: 12px 16px; font-weight: 600; list-style: none; }
+  details summary::-webkit-details-marker { display: none; }
+  details summary::before { content: "▸"; display: inline-block; width: 18px; color: var(--muted); transition: transform .15s; }
+  details[open] summary::before { transform: rotate(90deg); }
+  details .ans { padding: 0 18px 14px 34px; color: var(--text); }
+
+  footer { margin-top: 48px; padding-top: 18px; border-top: 1px solid var(--border); font-size: 13px; color: var(--muted); }
+
+  @media (max-width: 960px) {
+    #menuBtn { display: block; }
+    header .crumb { display: none; }
+    aside { transform: translateX(-100%); transition: transform .2s; box-shadow: 4px 0 16px rgba(0,0,0,.08); }
+    aside.open { transform: none; }
+    main { margin-left: 0; padding: calc(var(--header-h) + 24px) 18px 60px; }
+    .timeline { grid-template-columns: 1fr; }
+    .timeline .arrow { transform: rotate(90deg); }
+    .hito { padding: 18px; }
+  }
+  @media (max-width: 520px) { header .tag { display: none; } }
+  @media print {
+    header, aside, .countdown { display: none; }
+    main { margin: 0; padding: 0; }
+    .hito, .card { break-inside: avoid; }
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <button id="menuBtn" aria-label="Abrir índice">☰</button>
+  <div class="logo">🐻</div>
+  <span class="title">Proyecto Integrador</span>
+  <span class="crumb">/ Flutter + Firebase + Spring Boot</span>
+  <span class="spacer"></span>
+  <span class="tag" id="headerTag">Final: 1 dic (Rev: 2 dic)</span>
+</header>
+
+<aside id="sidebar">
+  <div class="side-progress">
+    Tu avance: <strong id="progressText">0 de 0</strong>
+    <div class="bar"><div class="fill" id="progressFill"></div></div>
+  </div>
+  <div class="group">Empieza aquí</div>
+  <ul>
+    <li><a href="#resumen">Resumen</a></li>
+    <li><a href="#antes">Antes de empezar</a></li>
+    <li><a href="#seguridad">¿Por qué importa la seguridad?</a></li>
+  </ul>
+  <div class="group">Entregas</div>
+  <ul>
+    <li><a href="#calendario">Calendario</a></li>
+    <li><a class="sub" href="#hito-1">Hito 1 · Entrega principal</a></li>
+    <li><a class="sub" href="#hito-2">Hito 2 · Entrega final</a></li>
+    <li><a href="#extras">Puntos extra</a></li>
+  </ul>
+  <div class="group">Apoyo</div>
+  <ul>
+    <li><a href="#guias">Guías rápidas</a></li>
+    <li><a href="#ia">Uso de IA</a></li>
+    <li><a href="#entregar">Cómo entregar</a></li>
+    <li><a href="#faq">Preguntas frecuentes</a></li>
+  </ul>
+</aside>
+
+<main>
+<div class="content">
+
+  <!-- ===================== RESUMEN ===================== -->
+  <section id="resumen">
+    <h1>Proyecto Integrador: tu app Flutter conectada a Firebase y a tu propia API de Spring Boot</h1>
+    <p class="lead">
+      Durante las próximas semanas vas a convertir la app del osito en un producto completo: con registro de usuarios,
+      inicio de sesión seguro, un catálogo conectado a <strong>tu</strong> backend de Spring Boot e imágenes en la nube.
+      Las clases serán de <strong>taller y asesoría</strong>: trabajas a tu ritmo y resolvemos dudas juntos.
+    </p>
+
+    <div class="countdown">
+      <div class="big" id="daysLeft">–</div>
+      <div class="txt"><strong id="countdownLabel">días para la entrega final</strong><small>Entrega en Teams: martes 1 de diciembre · Revisión presencial: miércoles 2 de diciembre</small></div>
+    </div>
+
+    <div class="meta">
+      <div><div class="k">Entregas</div><div class="v">2 hitos (20 + 30 pts)</div></div>
+      <div><div class="k">Hito 1 (20 pts)</div><div class="v">24 nov · Rev: 25 nov</div></div>
+      <div><div class="k">Hito 2 (30 pts)</div><div class="v">1 dic · Rev: 2 dic</div></div>
+      <div><div class="k">Ejecución</div><div class="v">Móvil (físico/emulador)</div></div>
+    </div>
+
+    <div class="callout tip">
+      <div class="ct">✅ Usa el checklist</div>
+      <p>Cada requisito de los hitos tiene una casilla. Márcala cuando lo termines: tu avance se guarda en este navegador y lo ves en el índice de la izquierda.</p>
+    </div>
+  </section>
+
+  <!-- ===================== ANTES ===================== -->
+  <section id="antes">
+    <h2>Antes de empezar<a class="anchor" href="#antes">#</a></h2>
+    <p>Este proyecto continúa justo donde terminamos en clase. Verifica que ya tienes lo siguiente:</p>
+    <ul class="tasks" data-group="pre">
+      <li><label><input type="checkbox" data-id="pre-1"><div class="body"><strong>Codelab básico terminado</strong><span>Tu app inicia sesión con Firebase, el osito celebra y se muestra la lista de productos de Spring Boot. Si no, repasa el <a href="https://precious-crisp-3cf1f4.netlify.app/" target="_blank" rel="noopener">Codelab: conecta Flutter a una API REST</a>.</span></div></label></li>
+      <li><label><input type="checkbox" data-id="pre-2"><div class="body"><strong>Proyecto de Firebase con Authentication activo</strong><span>Proveedor "Correo electrónico/contraseña" habilitado y tus 4 llaves en <code>lib/firebase_options.dart</code>.</span></div></label></li>
+      <li><label><input type="checkbox" data-id="pre-3"><div class="body"><strong>Backend <code>market-backend</code> corriendo</strong><span>Spring Boot en el puerto <code>8090</code>, PostgreSQL encendido y <code>@CrossOrigin</code> configurado en los controladores.</span></div></label></li>
+      <li><label><input type="checkbox" data-id="pre-4"><div class="body"><strong>Repositorios en GitHub</strong><span>Uno para Flutter y otro para Spring Boot, sin credenciales expuestas.</span></div></label></li>
+    </ul>
+  </section>
+
+  <!-- ===================== SEGURIDAD ===================== -->
+  <section id="seguridad">
+    <h2>¿Por qué importa la seguridad en el Login?<a class="anchor" href="#seguridad">#</a></h2>
+    <p>
+      Hoy tu pantalla de Login marca en rojo el campo que está mal: "Invalid email" o "Invalid password". Parece útil,
+      pero a un atacante le estás dando pistas. Si solo se marca la contraseña, sabe que <strong>el correo sí existe</strong>
+      y puede concentrar ahí un ataque de fuerza bruta. Y si muestras las reglas del Regex, le das el patrón exacto para armar su diccionario de contraseñas.
+    </p>
+    <p>Por eso, en este proyecto vas a aplicar una regla clara:</p>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>Pantalla</th><th>¿Errores por campo?</th><th>¿Qué mostrar?</th></tr></thead>
+        <tbody>
+          <tr><td><strong>Login</strong></td><td>❌ No</td><td>Un único mensaje genérico: <em>"Credenciales inválidas. Verifica tu correo y contraseña."</em></td></tr>
+          <tr><td><strong>Registro</strong></td><td>✅ Sí</td><td>Errores específicos por campo y las reglas de la contraseña, para ayudar a crear una cuenta válida.</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <div class="callout important">
+      <div class="ct">📚 Referencias oficiales</div>
+      <ul>
+        <li><strong>OWASP Top 10 (2021) — <code>A07:2021 Identification and Authentication Failures</code></strong>: las respuestas de autenticación no deben revelar si falló el usuario o la contraseña.</li>
+        <li><strong>OWASP Authentication Cheat Sheet</strong> (<em>Authentication Responses &amp; User Enumeration</em>): el Login debe responder siempre con un mensaje genérico.</li>
+        <li><strong>OWASP Web Security Testing Guide — <code>WSTG-IDNT-04</code></strong> (<em>Testing for Account Enumeration</em>): describe cómo un atacante descubre cuentas válidas a partir de mensajes distintos.</li>
+        <li><strong>En la industria:</strong> Firebase Auth activa por defecto la <em>Email Enumeration Protection</em> y devuelve un único código <code>invalid-credential</code> en lugar de distinguir entre <code>user-not-found</code> y <code>wrong-password</code>.</li>
+      </ul>
+    </div>
+  </section>
+
+  <!-- ===================== CALENDARIO ===================== -->
+  <section id="calendario">
+    <h2>Calendario de entregas<a class="anchor" href="#calendario">#</a></h2>
+
+    <div class="timeline">
+      <div class="milestone start">
+        <div class="wk">Inicio</div>
+        <div class="nm">Codelab básico</div>
+        <div class="ds">Login con Firebase + lista de productos de Spring Boot</div>
+      </div>
+      <div class="arrow">→</div>
+      <a class="milestone" href="#hito-1">
+        <div class="wk" data-date="hito1">Hito 1 · <span class="h1date"></span></div>
+        <div class="nm">Identidad segura y conexión (20 pts)</div>
+        <div class="ds">Teams: mar 24 nov · Revisión presencial: mié 25 nov. OWASP, Registro, Recuperar contraseña, Logout y temática del cuatrimestre pasado</div>
+      </a>
+      <div class="arrow">→</div>
+      <a class="milestone final" href="#hito-2">
+        <div class="wk">Hito 2 · Mar 1 dic (Rev. 2 dic)</div>
+        <div class="nm">Entrega final (30 pts)</div>
+        <div class="ds">Teams: mar 1 dic · Revisión presencial: mié 2 dic. Imágenes en Supabase + <code>imageUrl</code>, CRUD completo, Buscador, Configuración/Perfil y Google Sign-In</div>
+      </a>
+    </div>
+
+    <!-- ========== HITO 1 ========== -->
+    <div class="hito" id="hito-1">
+      <h3>🥇 Hito 1: Identidad segura y conexión con tu backend <span class="badge h1">Teams: Mar 24 nov · Revisión: Mié 25 nov</span><span class="badge pts">20 pts sobre calificación final</span></h3>
+      <div class="objective"><strong>Objetivo:</strong> completar el ciclo de cuenta en Firebase aplicando OWASP y dejar tu catálogo conectado a Spring Boot manteniendo la misma temática de tu proyecto del cuatrimestre pasado.</div>
+      <div class="hito-progress" data-progress="h1"></div>
+
+      <h4>A. Login seguro (OWASP)</h4>
+      <ul class="tasks" data-group="h1">
+        <li><label><input type="checkbox" data-id="h1-1"><div class="body"><strong>Quitar los errores por campo del Login</strong><span>Elimina <code>errorText</code> de los <code>InputDecoration</code> y la validación Regex de complejidad en <code>login_screen.dart</code>. Solo valida que los campos no estén vacíos.</span></div></label></li>
+        <li><label><input type="checkbox" data-id="h1-2"><div class="body"><strong>Mostrar un mensaje global único</strong><span>Cuando falle Firebase, muestra <em>"Credenciales inválidas"</em> en un <code>SnackBar</code>, banner o alerta, junto con la animación <code>_trigFail</code> del osito.</span></div></label></li>
+        <li><label><input type="checkbox" data-id="h1-3"><div class="body"><strong>Conservar el flujo de éxito</strong><span>Mantén el <code>CircularProgressIndicator</code>, la animación <code>_trigSuccess</code> con su espera y la navegación con <code>Navigator.pushReplacement</code>.</span></div></label></li>
+      </ul>
+
+      <h4>B. Pantalla de Registro</h4>
+      <ul class="tasks" data-group="h1">
+        <li><label><input type="checkbox" data-id="h1-4"><div class="body"><strong>Crear <code>SignUpScreen</code> y conectarla</strong><span>El botón <code>"Sign up"</code> del Login debe navegar a ella con <code>Navigator.push</code> (para poder regresar).</span></div></label></li>
+        <li><label><input type="checkbox" data-id="h1-5"><div class="body"><strong>Validaciones por campo con indicaciones claras</strong><span>Correo institucional obligatorio (terminación <code>@tecdesoftware.edu.mx</code>) y contraseña con mínimo 8 caracteres, mayúscula, minúscula, número y símbolo. Muestra las reglas en pantalla y confirma la contraseña.</span></div></label></li>
+        <li><label><input type="checkbox" data-id="h1-6"><div class="body"><strong>Registrar en Firebase</strong><span>Usa <code>FirebaseAuth.instance.createUserWithEmailAndPassword(...)</code>. Al terminar, avisa al usuario y regresa al Login.</span></div></label></li>
+      </ul>
+
+      <h4>C. Recuperar contraseña y cerrar sesión</h4>
+      <ul class="tasks" data-group="h1">
+        <li><label><input type="checkbox" data-id="h1-7"><div class="body"><strong>Hacer funcional "Forgot password?"</strong><span>Con un <code>Dialog</code> o pantalla sencilla, pide el correo y llama a <code>FirebaseAuth.instance.sendPasswordResetEmail(email: ...)</code>. Debe llegar el correo real.</span></div></label></li>
+        <li><label><input type="checkbox" data-id="h1-8"><div class="body"><strong>Botón de Cerrar sesión</strong><span>En el <code>AppBar</code> del catálogo, ejecuta <code>await FirebaseAuth.instance.signOut()</code> y regresa al <code>LoginScreen</code>.</span></div></label></li>
+      </ul>
+
+      <h4>D. Temática de tu base de datos en Spring Boot</h4>
+      <ul class="tasks" data-group="h1">
+        <li><label><input type="checkbox" data-id="h1-9"><div class="body"><strong>Mantener la misma temática del cuatrimestre pasado</strong><span>La aplicación debe conservar obligatoriamente <strong>la misma temática que trabajaste el cuatrimestre pasado</strong> en tu base de datos PostgreSQL del proyecto <code>market-backend</code>, con un mínimo de <strong>10 productos</strong> registrados.</span></div></label></li>
+        <li><label><input type="checkbox" data-id="h1-10"><div class="body"><strong>Mostrar más datos en la lista</strong><span>Además de nombre, stock y precio, muestra la categoría: <code>product['category']['category']</code>.</span></div></label></li>
+        <li><label><input type="checkbox" data-id="h1-11"><div class="body"><strong>Credenciales protegidas</strong><span><code>lib/firebase_options.dart</code> y <code>application-dev.properties</code> deben estar en el <code>.gitignore</code> y no aparecer en GitHub.</span></div></label></li>
+      </ul>
+
+      <h4>Rúbrica del Hito 1 (20 puntos de la calificación final)</h4>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>Criterio</th><th style="text-align:right">Valor</th></tr></thead>
+          <tbody>
+            <tr><td>Login seguro según OWASP (mensaje global, animaciones, loading y navegación)</td><td class="pts">5 pts</td></tr>
+            <tr><td>Pantalla de Registro con validaciones y registro real en Firebase</td><td class="pts">6 pts</td></tr>
+            <tr><td>Recuperación de contraseña y cierre de sesión funcionando</td><td class="pts">4 pts</td></tr>
+            <tr><td>Misma temática del cuatrimestre pasado en Spring Boot (10+ productos) mostrando categoría</td><td class="pts">3 pts</td></tr>
+            <tr><td>Credenciales fuera de GitHub (<code>.gitignore</code>)</td><td class="pts">2 pts</td></tr>
+            <tr class="total"><td>Total Hito 1</td><td class="pts">20 pts</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- ========== HITO 2 ========== -->
+    <div class="hito final" id="hito-2">
+      <h3>🏁 Hito 2: Entrega final <span class="badge h2">Teams: Mar 1 dic · Revisión: Mié 2 dic</span><span class="badge pts">30 pts sobre calificación final + extras</span></h3>
+      <div class="objective"><strong>Objetivo:</strong> entregar la aplicación móvil completa con columna <code>imageUrl</code> en Spring Boot e imágenes desde Supabase Storage, CRUD completo de productos, buscador/filtros, pantalla de configuración con gafete de perfil e inicio de sesión con Google.</div>
+      <div class="hito-progress" data-progress="h2"></div>
+
+      <h4>A. Imágenes con Supabase Storage + Columna <code>imageUrl</code> en Spring Boot</h4>
+      <ul class="tasks" data-group="h2">
+        <li><label><input type="checkbox" data-id="h2-1"><div class="body"><strong>Modificar el backend de Spring Boot (columna <code>imageUrl</code>)</strong><span>Es obligatorio agregar el atributo/columna <code>imageUrl</code> a la entidad <code>Producto</code> y a la clase de dominio <code>Product</code> (actualizando el mapper correspondiente en Spring Boot) para almacenar la URL de la imagen de cada producto en PostgreSQL.</span></div></label></li>
+        <li><label><input type="checkbox" data-id="h2-2"><div class="body"><strong>Bucket público en Supabase Storage y carga en Flutter</strong><span>En <a href="https://supabase.com" target="_blank" rel="noopener">supabase.com</a> crea un bucket público llamado <code>productos</code>, sube las imágenes de tus productos, guarda sus URLs públicas en la columna <code>imageUrl</code> de tu base de datos y muéstralas en Flutter con <code>Image.network(product['imageUrl'], ...)</code> incluyendo un <code>errorBuilder</code>. (Ver <a href="#guia-supabase">guía rápida</a>.)</span></div></label></li>
+      </ul>
+
+      <h4>B. Catálogo profesional, Buscador/Filtros y CRUD Completo</h4>
+      <ul class="tasks" data-group="h2">
+        <li><label><input type="checkbox" data-id="h2-3"><div class="body"><strong>Rediseñar el catálogo con apoyo de IA</strong><span>Reemplaza el <code>ListTile</code> por tarjetas modernas o un <code>GridView</code> que muestre imagen desde <code>imageUrl</code>, nombre, categoría, precio formateado e indicador de stock (por ejemplo, <em>"Poco stock"</em> en naranja si <code>stock &lt; 50</code>).</span></div></label></li>
+        <li><label><input type="checkbox" data-id="h2-4"><div class="body"><strong>Buscador y/o filtros funcionando</strong><span>Integra en el catálogo una barra de búsqueda (<code>SearchBar</code> / <code>TextField</code>) para buscar productos por nombre y/o chips para filtrar por categoría correctamente.</span></div></label></li>
+        <li><label><input type="checkbox" data-id="h2-5"><div class="body"><strong>CRUD completo de productos conectado a Spring Boot</strong><span>Además de listar (<code>GET</code>), implementa desde la app de Flutter el alta de nuevos productos (<code>POST</code>), la edición/actualización de productos existentes (<code>PUT</code>) y la eliminación (<code>DELETE</code>), reflejándose en PostgreSQL.</span></div></label></li>
+        <li><label><input type="checkbox" data-id="h2-6"><div class="body"><strong>Error de red amigable con "Reintentar"</strong><span>Si Spring Boot está apagado, en lugar de <code>ClientException: Failed to fetch</code> muestra una vista de <em>"Servidor no disponible"</em> con un botón que vuelva a disparar la petición a la API.</span></div></label></li>
+      </ul>
+
+      <h4>C. Pantalla de Configuración/Preferencias y Google Sign-In</h4>
+      <ul class="tasks" data-group="h2">
+        <li><label><input type="checkbox" data-id="h2-7"><div class="body"><strong>Gafete de perfil en Pantalla de Configuración o Preferencias</strong><span>Crea una pantalla de <strong>Configuración o Preferencias</strong> accesible desde tu app y aloja dentro de ella el gafete de perfil del usuario autenticado usando <code>FirebaseAuth.instance.currentUser</code> (mostrando correo, foto o avatar, <code>UID</code>, fecha de creación y opción de cerrar sesión).</span></div></label></li>
+        <li><label><input type="checkbox" data-id="h2-8"><div class="body"><strong>Inicio de sesión con Google funcionando</strong><span>Habilita el proveedor Google en Firebase y agrega el botón <strong>"Continuar con Google"</strong> en el Login. Al autenticarse, el osito celebra y la app navega al catálogo. (Ver <a href="#guia-google">guía rápida</a>.)</span></div></label></li>
+      </ul>
+
+      <h4>D. Demostración en Dispositivo Móvil y Revisión Presencial</h4>
+      <ul class="tasks" data-group="h2">
+        <li><label><input type="checkbox" data-id="h2-9"><div class="body"><strong>Demostración ejecutada en dispositivo móvil (físico o emulado)</strong><span>La demostración (tanto en el video de entrega en Teams como en la revisión presencial del miércoles 2 de diciembre) debe correr <strong>obligatoriamente en un dispositivo móvil (celular físico o emulador Android / simulador iOS, no en navegador web)</strong>. La duración sugerida del video es de 2 a 3 minutos, pero <strong>no hay ningún problema si se extiende un poco más</strong> debido a los tiempos de carga del emulador o del servidor.</span></div></label></li>
+      </ul>
+
+      <h4>Rúbrica del Hito 2 (30 puntos de la calificación final)</h4>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>Criterio</th><th style="text-align:right">Valor</th></tr></thead>
+          <tbody>
+            <tr><td>Imágenes en Supabase Storage + columna <code>imageUrl</code> modificada en el backend de Spring Boot</td><td class="pts">6 pts</td></tr>
+            <tr><td>CRUD completo de productos (Crear, Leer, Actualizar, Eliminar) funcionando entre Flutter y Spring Boot</td><td class="pts">7 pts</td></tr>
+            <tr><td>Rediseño visual del catálogo con IA + vista amigable de error con botón "Reintentar"</td><td class="pts">4 pts</td></tr>
+            <tr><td>Buscador / filtros por categoría funcionando correctamente</td><td class="pts">3 pts</td></tr>
+            <tr><td>Gafete de perfil alojado dentro de la Pantalla de Configuración o Preferencias</td><td class="pts">3 pts</td></tr>
+            <tr><td>Inicio de sesión con Google integrado al flujo del osito</td><td class="pts">4 pts</td></tr>
+            <tr><td>Demostración completa en dispositivo móvil (físico o emulado) y revisión presencial</td><td class="pts">3 pts</td></tr>
+            <tr class="total"><td>Total Hito 2</td><td class="pts">30 pts</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <div class="callout tip">
+        <div class="ct">🎓 Liberación anticipada</div>
+        <p>Si presentas y validas en asesoría <strong>todo</strong> el Hito 2 antes de la fecha límite, quedas liberado de las sesiones restantes. Aun así, sube tu entrega a Teams antes del martes 1 de diciembre.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===================== EXTRAS ===================== -->
+  <section id="extras">
+    <h2>Puntos extra (opcionales, Hito 2)<a class="anchor" href="#extras">#</a></h2>
+    <p>¿Quieres llevar tu proyecto más lejos? Puedes sumar puntos adicionales en la entrega final con estos retos:</p>
+    <div class="cards">
+      <div class="card"><div class="ttl">🤖 Chatbot Asistente de Compras <span class="badge pts">+6 pts</span></div><p>Integrar un chat consumiendo una API (como OpenAI o Gemini) al que le inyectes el contexto de tu catálogo. El bot debe ser capaz de responder preguntas en lenguaje natural sobre tu tienda, por ejemplo: <em>'¿Cuál es el producto más barato de la categoría X?'</em> o <em>'Recomiéndame 3 cosas que cuesten menos de $500'</em>.</p></div>
+      <div class="card"><div class="ttl">🎙️ Búsqueda por Voz o Escáner Visual <span class="badge pts">+3 pts</span></div><p>Utilizar IA directamente en el dispositivo para facilitar la vida del usuario. Puedes integrar el paquete <code>speech_to_text</code> para que los usuarios busquen productos hablándole al micrófono, o usar <strong>Firebase ML Kit</strong> para escanear códigos de barras o reconocer objetos con la cámara y filtrarlos en tu catálogo.</p></div>
+      <div class="card"><div class="ttl">✨ Animaciones fluidas <span class="badge pts">+2 pts</span></div><p>Integrar una animación adicional utilizando <a href="https://rive.app/community" target="_blank" rel="noopener">Rive Community</a> o <a href="https://lottiefiles.com/" target="_blank" rel="noopener">LottieFiles</a> (por ejemplo, para la pantalla de carga, registro o lista vacía).</p></div>
+    </div>
+  </section>
+
+  <!-- ===================== GUÍAS ===================== -->
+  <section id="guias">
+    <h2>Guías rápidas<a class="anchor" href="#guias">#</a></h2>
+
+    <h3 id="guia-supabase">🗂️ Imágenes en Supabase Storage + Columna <code>imageUrl</code> en Spring Boot</h3>
+    <p>Para este proyecto es <strong>obligatorio</strong> agregar el campo <code>imageUrl</code> en el backend de Spring Boot y conectarlo con las imágenes alojadas en Supabase Storage:</p>
+    <ol>
+      <li><strong>En Spring Boot:</strong> agrega el atributo <code>imageUrl</code> (<code>String</code>) en la entidad <code>Producto</code> (con su columna en PostgreSQL) y en la clase de dominio <code>Product</code>, asegurándote de mapearlo en <code>ProductMapper</code>.</li>
+      <li><strong>En Supabase:</strong> entra a <em>Storage → New bucket</em> → nómbralo <code>productos</code> → activa <strong>Public bucket</strong> y sube las imágenes de tus productos.</li>
+      <li>Copia la URL pública (<em>Get URL</em>) de cada imagen en Supabase, guárdala en el campo <code>imageUrl</code> de tu producto y muéstrala en Flutter:</li>
+    </ol>
+<pre><code>Image.network(
+  product['imageUrl'] ?? '',
+  height: 120,
+  fit: BoxFit.cover,
+  errorBuilder: (context, error, stack) =&gt; const Icon(Icons.image_not_supported),
+)</code></pre>
+
+    <h3 id="guia-google">🔐 Google Sign-In (en Dispositivo Móvil)</h3>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>Plataforma móvil</th><th>Qué necesitas</th></tr></thead>
+        <tbody>
+          <tr><td><strong>Android (físico o emulador)</strong></td><td>Habilitar Google en Firebase, registrar tu app Android en Firebase con la huella <code>SHA-1</code> de tu computadora (<code>keytool</code> o <code>./gradlew signingReport</code>), descargar <code>google-services.json</code> y usar el paquete <code>google_sign_in</code> junto con <code>FirebaseAuth.instance.signInWithCredential(...)</code>.</td></tr>
+          <tr><td><strong>iOS (físico o simulador)</strong></td><td>Habilitar Google en Firebase, registrar tu app iOS en Firebase, agregar <code>GoogleService-Info.plist</code> y el <em>URL scheme</em> (<code>REVERSED_CLIENT_ID</code>) en Xcode, y usar el paquete <code>google_sign_in</code>.</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <h3>🌐 Recordatorio de conexión con Spring Boot</h3>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>Dónde corre tu app</th><th><code>baseUrl</code></th></tr></thead>
+        <tbody>
+          <tr><td>Emulador Android</td><td><code>http://10.0.2.2:8090</code></td></tr>
+          <tr><td>Simulador iOS</td><td><code>http://localhost:8090</code></td></tr>
+          <tr><td>Celular físico (misma red Wi-Fi)</td><td><code>http://IP_DE_TU_PC:8090</code></td></tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <!-- ===================== IA ===================== -->
+  <section id="ia">
+    <h2>Uso de Inteligencia Artificial<a class="anchor" href="#ia">#</a></h2>
+    <p>Puedes (y se recomienda) usar Gemini, Claude, ChatGPT o cualquier herramienta gratuita, sobre todo para el diseño visual y para investigar paquetes nuevos. Las reglas son simples:</p>
+    <div class="cards">
+      <div class="card"><div class="ttl">✅ Úsala para</div><p>Proponer diseños de tarjetas, paletas de color, investigar <code>firebase_auth</code> o <code>google_sign_in</code>, entender errores y explicarte código.</p></div>
+      <div class="card"><div class="ttl">⚠️ Cuidado con</div><p>Pegar tu proyecto completo y dejar que lo reescriba. Puede romper el osito o cambiar tu estructura. Pide cambios pequeños y revísalos.</p></div>
+      <div class="card"><div class="ttl">🎤 Debes poder explicarlo</div><p>En la revisión te preguntaré cómo funciona tu código. Si no puedes explicar una parte, no cuenta como entregada.</p></div>
+    </div>
+    <div class="callout warn">
+      <div class="ct">🔒 Nunca compartas tus llaves</div>
+      <p>No pegues en la IA el contenido de <code>firebase_options.dart</code>, <code>application-dev.properties</code> ni tus llaves de Supabase.</p>
+    </div>
+  </section>
+
+  <!-- ===================== ENTREGAR ===================== -->
+  <section id="entregar">
+    <h2>Cómo entregar en Teams<a class="anchor" href="#entregar">#</a></h2>
+    <p>Cada hito tiene su propia asignación en Microsoft Teams y su revisión presencial al día siguiente. Adjunta en Teams:</p>
+    <ul>
+      <li>Enlace al repositorio de GitHub de <strong>Flutter</strong>.</li>
+      <li>Enlace al repositorio de GitHub de <strong>Spring Boot</strong> (con la modificación de <code>imageUrl</code> en el Hito 2).</li>
+      <li><strong>Hito 1 (Entrega en Teams: martes 24 de noviembre · Revisión presencial: miércoles 25 de noviembre):</strong> capturas o un video corto (máx. 1 min) en <strong>dispositivo móvil (físico o emulado)</strong> mostrando el registro de un usuario en Firebase, el mensaje global de error en el Login y el correo de recuperación recibido. Tu repositorio de Flutter debe demostrar trabajo progresivo con <strong>al menos 3 commits realizados en 3 días diferentes</strong> previos a la entrega.</li>
+      <li><strong>Hito 2 (Entrega en Teams: martes 1 de diciembre · Revisión presencial: miércoles 2 de diciembre):</strong> captura de tu bucket en Supabase y el video de demostración ejecutándose <strong>sí o sí en dispositivo móvil (físico o emulado)</strong>. El límite sugerido es de 2 a 3 minutos, pero <strong>no hay mayor problema si tarda un poco más</strong> porque no cargue tan rápido la demostración. Tu repositorio debe mostrar <strong>al menos 4 commits adicionales realizados en 3 días diferentes</strong> (posteriores a la fecha de entrega del Hito 1), es decir, en total deben haber <strong>al menos 7 commits en al menos 6 días diferentes</strong>.</li>
+    </ul>
+    <div class="callout important">
+      <div class="ct">📌 Antes de entregar, revisa</div>
+      <ul>
+        <li>Que la demostración corra en un <strong>dispositivo móvil (físico o emulador)</strong>.</li>
+        <li>Que el repositorio sea público o que tu profesor tenga acceso.</li>
+        <li>Que <strong>no</strong> se vean <code>firebase_options.dart</code> ni <code>application-dev.properties</code> en GitHub.</li>
+        <li>Que tu último commit sea anterior a la fecha límite en Teams.</li>
+        <li>Que tu repositorio cumpla con la regla de commits mínimos por hito. No se evaluarán proyectos subidos de golpe en un solo día.</li>
+      </ul>
+    </div>
+  </section>
+
+  <!-- ===================== FAQ ===================== -->
+  <section id="faq">
+    <h2>Preguntas frecuentes<a class="anchor" href="#faq">#</a></h2>
+    <details><summary>¿Qué pasa si mi video de demostración pasa de los 3 minutos porque tarda en cargar el emulador o la API?</summary>
+      <div class="ans">No hay ningún problema si el video dura un poco más debido a los tiempos de carga. Lo importante es que se aprecie el flujo completo corriendo en un <strong>dispositivo móvil (físico o emulado)</strong>.</div>
+    </details>
+    <details><summary>En el emulador Android no carga nada</summary>
+      <div class="ans">Cambia <code>baseUrl</code> a <code>http://10.0.2.2:8090</code> y revisa que <code>AndroidManifest.xml</code> tenga el permiso <code>INTERNET</code> y <code>android:usesCleartextTraffic="true"</code>.</div>
+    </details>
+    <details><summary>El registro falla con <code>email-already-in-use</code> o <code>weak-password</code></summary>
+      <div class="ans">En el Registro <strong>sí</strong> puedes mostrar mensajes específicos según <code>e.code</code> de <code>FirebaseAuthException</code>. Solo en el Login debe ser un mensaje genérico.</div>
+    </details>
+    <details><summary>No me llega el correo de recuperación</summary>
+      <div class="ans">Revisa la carpeta de spam y que el correo exista en <em>Authentication → Usuarios</em>. Por la protección contra enumeración, Firebase no marca error si el correo no existe.</div>
+    </details>
+    <details><summary>¿Cómo configuro Google Sign-In en el emulador Android o celular físico?</summary>
+      <div class="ans">Debes registrar tu app Android en Firebase con la huella <code>SHA-1</code> de tu computadora (puedes obtenerla con <code>./gradlew signingReport</code> dentro de la carpeta <code>android/</code>), descargar el archivo <code>google-services.json</code> en <code>android/app/</code> y usar el paquete <code>google_sign_in</code>.</div>
+    </details>
+    <details><summary>Las imágenes de Supabase no se ven</summary>
+      <div class="ans">Verifica que el bucket sea <strong>público</strong>, que la URL guardada en la columna <code>imageUrl</code> de PostgreSQL abra correctamente en un navegador y que tu mapper de Spring Boot esté incluyendo el campo <code>imageUrl</code>.</div>
+    </details>
+    <details><summary>¿Puedo cambiar de temática o usar imágenes sin modificar Spring Boot?</summary>
+      <div class="ans">No. Debes mantener la misma temática que trabajaste el cuatrimestre pasado y es obligatorio agregar la columna <code>imageUrl</code> en tu backend de Spring Boot.</div>
+    </details>
+  </section>
+
+  <footer>Proyecto Integrador · Flutter + Firebase + Spring Boot · Dudas en las asesorías o por Teams.</footer>
+</div>
+</main>
+
+<script>
+  // ===== Configuración de fechas (editar aquí) =====
+  const HITO1_DATE_LABEL = 'Teams: Mar 24 nov · Rev: Mié 25 nov';
+  const FINAL_DEADLINE = new Date('2026-12-01T23:59:00-06:00');
+
+  document.querySelectorAll('.h1date').forEach(el => el.textContent = HITO1_DATE_LABEL);
+
+  // Cuenta regresiva
+  (function () {
+    const ms = FINAL_DEADLINE - new Date();
+    const days = Math.ceil(ms / 86400000);
+    const big = document.getElementById('daysLeft');
+    const label = document.getElementById('countdownLabel');
+    if (ms <= 0) { big.textContent = '✓'; label.textContent = 'La entrega final ya cerró'; }
+    else if (days === 1) { big.textContent = '1'; label.textContent = 'día para la entrega final'; }
+    else { big.textContent = days; }
+  })();
+
+  // Menú móvil
+  const sidebar = document.getElementById('sidebar');
+  document.getElementById('menuBtn').addEventListener('click', () => sidebar.classList.toggle('open'));
+  sidebar.querySelectorAll('a').forEach(a => a.addEventListener('click', () => sidebar.classList.remove('open')));
+
+  // Checklist con progreso guardado
+  const KEY = 'proyecto_integrador_checklist';
+  const saved = JSON.parse(localStorage.getItem(KEY) || '{}');
+  const boxes = Array.from(document.querySelectorAll('.tasks input[type=checkbox]'));
+  boxes.forEach(b => { b.checked = !!saved[b.dataset.id]; b.addEventListener('change', update); });
+
+  function update() {
+    const state = {};
+    boxes.forEach(b => { if (b.checked) state[b.dataset.id] = true; });
+    localStorage.setItem(KEY, JSON.stringify(state));
+
+    const done = boxes.filter(b => b.checked).length;
+    document.getElementById('progressText').textContent = done + ' de ' + boxes.length;
+    document.getElementById('progressFill').style.width = (done / boxes.length * 100) + '%';
+
+    document.querySelectorAll('[data-progress]').forEach(el => {
+      const g = el.dataset.progress;
+      const gb = boxes.filter(b => b.dataset.id.startsWith(g + '-'));
+      const gd = gb.filter(b => b.checked).length;
+      el.textContent = gd === gb.length ? '✅ ¡Todos los requisitos completados!' : 'Completados: ' + gd + ' de ' + gb.length;
+    });
+  }
+  update();
+
+  // Scrollspy
+  const links = Array.from(sidebar.querySelectorAll('a'));
+  const targets = links.map(a => document.querySelector(a.getAttribute('href')));
+  function onScroll() {
+    const y = window.scrollY + 120;
+    let idx = 0;
+    targets.forEach((t, i) => { if (t && t.getBoundingClientRect().top + window.scrollY <= y) idx = i; });
+    if (window.innerHeight + window.scrollY >= document.body.scrollHeight - 4) idx = targets.length - 1;
+    links.forEach((a, i) => a.classList.toggle('active', i === idx));
+  }
+  window.addEventListener('scroll', onScroll, { passive: true });
+  onScroll();
+</script>
+</body>
+</html>
+<script async src="/.netlify/scripts/ar" data-netlify-deploy-id="6af7b5bca3993e5007ae61c9" data-netlify-site-id="6888ac7a-3a96-4a84-b3ff-615b3f2e3d8b" data-agent-runner-id="6af7b57133cd8e676584dd9c"></script>

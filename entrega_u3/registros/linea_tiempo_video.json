@@ -1,0 +1,202 @@
+[
+  {
+    "title": "Robot Rive y error global de login",
+    "start": 0,
+    "end": 8,
+    "source": "01_robot_login_validaciones.mp4",
+    "source_start": 0,
+    "source_end": 8
+  },
+  {
+    "title": "Registro: validaciones por campo",
+    "start": 8,
+    "end": 14,
+    "source": "18_registro_validacion_recuperacion.mp4",
+    "source_start": 8,
+    "source_end": 14
+  },
+  {
+    "title": "Registro real en Firebase",
+    "start": 14,
+    "end": 22,
+    "source": "02_registro_firebase.mp4",
+    "source_start": 0,
+    "source_end": 8
+  },
+  {
+    "title": "Recuperación: solicitud aceptada",
+    "start": 22,
+    "end": 32,
+    "source": "18_registro_validacion_recuperacion.mp4",
+    "source_start": 48,
+    "source_end": 58
+  },
+  {
+    "title": "Rechazo de credenciales: mensaje genérico",
+    "start": 32,
+    "end": 36,
+    "source": "03_login_catalogo.mp4",
+    "source_start": 0,
+    "source_end": 4
+  },
+  {
+    "title": "Acceso correcto y animación de éxito",
+    "start": 36,
+    "end": 44,
+    "source": "06_login_temporal_verificado.mp4",
+    "source_start": 73,
+    "source_end": 81
+  },
+  {
+    "title": "Error de red y recuperación con Reintentar",
+    "start": 44,
+    "end": 54,
+    "source": "07_reintentar_catalogo_cliente.mp4",
+    "source_start": 0,
+    "source_end": 10
+  },
+  {
+    "title": "Búsqueda de videojuegos por nombre",
+    "start": 54,
+    "end": 65,
+    "source": "07_reintentar_catalogo_cliente.mp4",
+    "source_start": 32,
+    "source_end": 43
+  },
+  {
+    "title": "Filtro de categoría: Acción",
+    "start": 65,
+    "end": 75,
+    "source": "07_reintentar_catalogo_cliente.mp4",
+    "source_start": 64,
+    "source_end": 74
+  },
+  {
+    "title": "Perfil: correo, avatar, fecha y UID",
+    "start": 75,
+    "end": 83,
+    "source": "07_reintentar_catalogo_cliente.mp4",
+    "source_start": 136,
+    "source_end": 144
+  },
+  {
+    "title": "Robot interactivo y PLAY Assistant",
+    "start": 83,
+    "end": 94,
+    "source": "08_asistente_gemini.mp4",
+    "source_start": 59,
+    "source_end": 70
+  },
+  {
+    "title": "Gemini: consulta al catálogo real",
+    "start": 94,
+    "end": 113,
+    "source": "09_gemini_consulta.mp4",
+    "source_start": 0,
+    "source_end": 19
+  },
+  {
+    "title": "Cerrar sesión y regresar al login",
+    "start": 113,
+    "end": 121,
+    "source": "10_cierre_sesion_cliente.mp4",
+    "source_start": 0,
+    "source_end": 8
+  },
+  {
+    "title": "Google: error observado, acceso pendiente",
+    "start": 121,
+    "end": 127,
+    "source": "11_google_admin.mp4",
+    "source_start": 158,
+    "source_end": 164
+  },
+  {
+    "title": "ADMIN: acceso por correo y contraseña",
+    "start": 127,
+    "end": 139,
+    "source": "13_admin_gestion.mp4",
+    "source_start": 0,
+    "source_end": 12
+  },
+  {
+    "title": "ADMIN: gestión y ausencia de carrito",
+    "start": 139,
+    "end": 151,
+    "source": "13_admin_gestion.mp4",
+    "source_start": 62,
+    "source_end": 74
+  },
+  {
+    "title": "Crear un videojuego temporal",
+    "start": 151,
+    "end": 165,
+    "source": "14_admin_crear_producto.mp4",
+    "source_start": 0,
+    "source_end": 14
+  },
+  {
+    "title": "Guardar producto con portada de Supabase",
+    "start": 165,
+    "end": 185.4,
+    "source": "14_admin_crear_producto.mp4",
+    "source_start": 68,
+    "source_end": 88.4
+  },
+  {
+    "title": "Editar precio y existencias del producto",
+    "start": 185.4,
+    "end": 203.8,
+    "source": "15_admin_editar_producto.mp4",
+    "source_start": 0,
+    "source_end": 18.4
+  },
+  {
+    "title": "Eliminar: confirmación del producto temporal",
+    "start": 203.8,
+    "end": 208.8,
+    "source": "16_admin_eliminar_producto.mp4",
+    "source_start": 33,
+    "source_end": 38
+  },
+  {
+    "title": "Eliminación reflejada en el catálogo",
+    "start": 208.8,
+    "end": 217.1,
+    "source": "16_admin_eliminar_producto.mp4",
+    "source_start": 56,
+    "source_end": 64.3
+  },
+  {
+    "title": "CLIENTE: detalle y agregar al carrito",
+    "start": 217.1,
+    "end": 230.1,
+    "source": "19_cliente_producto_prueba.mp4",
+    "source_start": 39,
+    "source_end": 52
+  },
+  {
+    "title": "Carrito: cantidades, stock y total",
+    "start": 230.1,
+    "end": 245.2,
+    "source": "20_carrito_cantidades.mp4",
+    "source_start": 0,
+    "source_end": 15.1
+  },
+  {
+    "title": "Compra simulada de prueba: $1.50 MXN",
+    "start": 245.2,
+    "end": 253.8,
+    "source": "21_compra_simulada_real.mp4",
+    "source_start": 0,
+    "source_end": 8.6
+  },
+  {
+    "title": "Consulta del carrito vacío y cierre de sesión",
+    "start": 253.8,
+    "end": 267.932,
+    "source": "23_carrito_vacio_final.mp4",
+    "source_start": 8,
+    "source_end": 22.132
+  }
+]

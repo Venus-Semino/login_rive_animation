@@ -1,0 +1,41 @@
+[✓] Flutter (Channel stable, 3.47.6, on Arch Linux 7.3.5-arch1-1, locale C.UTF-8) [38ms]
+    • Flutter version 3.47.6 on channel stable at /home/venus/development/flutter
+    • Upstream repository https://github.com/flutter/flutter.git
+    • Framework revision 5fc346839b (9 weeks ago), 2026-09-30 15:02:49 -0700
+    • Engine revision 692136cb65
+    • Dart version 3.13.5
+    • DevTools version 2.60.0
+    • Feature flags: enable-web, enable-linux-desktop, enable-macos-desktop, enable-windows-desktop, enable-android, enable-ios, cli-animations, enable-native-assets, enable-record-use, enable-swift-package-manager, omit-legacy-version-file, enable-lldb-debugging, enable-uiscene-migration
+
+[✓] Android toolchain - develop for Android devices (Android SDK version 37.0.0) [323ms]
+    • Android SDK at /home/venus/Android/Sdk
+    • Emulator version 37.2.12.0 (build_id 16428233) (CL:N/A)
+    • Platform android-37.0, build-tools 37.0.0
+    ! Multiple adb binaries found. This can cause conflicts and device detection issues:
+        - /home/venus/Android/Sdk/platform-tools/adb
+        - /usr/bin/adb
+    • Java binary at: /opt/android-studio/jbr/bin/java
+      This is the JDK bundled with the latest Android Studio installation on this machine.
+      To manually set the JDK path, use: `flutter config --jdk-dir="path/to/jdk"`.
+    • Java version OpenJDK Runtime Environment (build 25.0.3+-15898627-b508.16)
+    • All Android licenses accepted.
+
+[✗] Chrome - develop for the web (Cannot find Chrome executable at google-chrome) [7ms]
+    ! Cannot find Chrome. Try setting CHROME_EXECUTABLE to a Chrome executable.
+
+[✓] Linux toolchain - develop for Linux desktop [125ms]
+    • clang version 23.1.5
+    • cmake version 4.5.1
+    • ninja version 1.13.2
+    • pkg-config version 3.0.11
+    ! Unable to access driver information using 'eglinfo'.
+      It is likely available from your distribution (e.g.: apt install mesa-utils)
+
+[✓] Connected device (2 available) [151ms]
+    • SM A245M (mobile) • R58W40ATC2R • android-arm64 • Android 16 (API 36)
+    • Linux (desktop)   • linux       • linux-x64     • Arch Linux 7.3.5-arch1-1
+
+[✓] Network resources [714ms]
+    • All expected network resources are available.
+
+! Doctor found issues in 1 category.

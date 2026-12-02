@@ -1,0 +1,1023 @@
+Desarrollo de frontend y aplicaciones
+                    móviles
+
+
+Portafolio de evidencias de la Unidad
+                          3
+
+
+                Estudiante:
+    Venus Getsemani Semino Aleman
+
+
+                   Docente:
+       Rodrigo Fidel Gaxiola Sosa
+
+                         4A
+
+        Mérida, Yucatán a 1 de diciembre de 2026
+Tabla de contenidos
+Introducción.................................................................................................................................4
+
+Manual de práctica.....................................................................................................................5
+
+    1. Retomar el proyecto de la unidad anterior................................................................5
+
+    2. Comprobar el entorno de Flutter..................................................................................5
+
+    3. Configurar Firebase..........................................................................................................7
+
+    4. Adaptar la animación de Rive........................................................................................7
+
+    5. Registro de usuarios..........................................................................................................9
+
+    6. Inicio de sesión...................................................................................................................9
+
+    7. Recuperación de contraseña........................................................................................10
+
+    8. Cerrar sesión.....................................................................................................................10
+
+    9. Preparar el backend.......................................................................................................11
+
+    10. Conectar Flutter con la API.........................................................................................11
+
+    11. Mostrar el catálogo.......................................................................................................13
+
+    12. Separar los permisos....................................................................................................13
+
+    13. Administrar productos................................................................................................15
+
+    14. Validar restricciones de compra............................................................................... 15
+
+    15. Pruebas y compilación.................................................................................................17
+
+    16. Comprobación final...................................................................................................... 18
+
+Evidencias del repositorio de código..................................................................................19
+
+Evidencias de resultados del repaso...................................................................................20
+
+Actividades extra......................................................................................................................21
+
+
+                                                                                                                               Página 2
+Conclusiones de la unidad 3.................................................................................................. 22
+
+Validación actualizada y demostración en Android físico...........................................23
+
+   Pruebas y trazabilidad del repositorio..........................................................................23
+
+   Inicio y robot Rive............................................................................................................... 26
+
+   Login seguro: mensaje global...........................................................................................27
+
+   Registro institucional..........................................................................................................28
+
+   Validaciones por campo.....................................................................................................29
+
+   Cuenta creada en Firebase................................................................................................30
+
+   Error de red y opción de reintentar............................................................................... 31
+
+   Catálogo real e imágenes de Supabase..........................................................................32
+
+   Búsqueda por nombre........................................................................................................33
+
+   Filtro de categoría................................................................................................................34
+
+   Gafete de perfil CLIENTE................................................................................................... 35
+
+   Robot interactivo y PLAY Assistant.................................................................................36
+
+   Respuesta real de Gemini.................................................................................................. 37
+
+   Cierre de sesión CLIENTE.................................................................................................. 38
+
+   Google Sign-In: comprobación pendiente.....................................................................39
+
+   ADMIN: catálogo sin compra............................................................................................40
+
+   ADMIN: gestión de videojuegos.......................................................................................41
+
+   Crear un videojuego temporal.........................................................................................42
+
+   Persistencia del alta en PostgreSQL................................................................................43
+
+   Edición persistida................................................................................................................ 44
+
+   Confirmación de eliminación........................................................................................... 45
+
+   Producto temporal eliminado..........................................................................................46
+
+
+                                                                                                                         Página 3
+   Registro: validación antes del envío...............................................................................47
+
+   Solicitud de recuperación..................................................................................................48
+
+   CLIENTE: detalle y compra habilitada........................................................................... 49
+
+   Carrito del CLIENTE............................................................................................................ 50
+
+   Carrito: cantidades y límite de stock..............................................................................51
+
+   Compra simulada confirmada......................................................................................... 52
+
+   Consulta final del carrito vacío........................................................................................ 53
+
+   Cierre de sesión al terminar.............................................................................................54
+
+Matriz de requisitos y evidencias........................................................................................ 55
+
+   Pendientes ajenos a la captura de la aplicación..........................................................57
+
+
+
+Introducción
+Este portafolio reúne evidencias del desarrollo y la verificación de VENUS / PLAY:
+una aplicación Flutter de videojuegos con animaciones Rive, autenticación
+Firebase y comunicación con una API Spring Boot respaldada por PostgreSQL.
+Conserva los antecedentes de la unidad anterior y agrega la comprobación del
+entorno y la ejecución en un teléfono Android físico.
+
+La revisión se contrastó con los requisitos oficiales de los hitos 1 y 2. Se
+documentan las validaciones de acceso, el ciclo de cuenta, el catálogo y las
+pruebas disponibles. Cada evidencia nueva indica su procedencia; las
+funcionalidades que no hayan podido verificarse se identifican expresamente.
+
+
+
+
+                                                                                                                       Página 4
+Manual de práctica
+1. Retomar el proyecto de la unidad anterior
+Se retomó la aplicación de Flutter que se había desarrollado con Rive. La interfaz
+de inicio de sesión sirvió como base para integrar funcionalidades reales. El
+entorno de trabajo utilizado fue Arch Linux.
+
+Antecedente de la Unidad 2: estructura inicial del proyecto Flutter.
+
+
+
+
+2. Comprobar el entorno de Flutter
+Antes de continuar, se puede comprobar el SDK con flutter doctor y las
+dependencias con flutter pub get. Esto permite detectar problemas del entorno
+antes de ejecutar la aplicación.
+                            Evidencia real de flutter doctor - 1 de diciembre de 2026
+
+
+
+
+                                                                                        Página 5
+Se conserva el antecedente de la Unidad 2. La comprobación actual del entorno se
+adjunta en registros/flutter_doctor.txt y en las evidencias de conexión USB.
+
+
+
+
+                                                                          Página 6
+3. Configurar Firebase
+Se configuró el proyecto flutter-spring-venus y la integración de Firebase con
+Flutter mediante Firebase CLI y FlutterFire. Esta configuración permite utilizar
+los servicios de autenticación desde la aplicación.
+                    Configuración Firebase verificada sin exponer credenciales
+
+
+ Configuración Firebase verificada. Evidencia real: proyecto flutter-spring-venus y
+                               FirebaseOptions en Flutter.
+
+
+
+
+4. Adaptar la animación de Rive
+Se trabajó en el reemplazo del personaje anterior por un robot y en la adaptación
+de los controladores de animación a los campos del formulario.
+                     Implementación real del robot Rive y sus controladores
+
+
+  Animación Rive implementada mediante LoginRobot y assets Login_robot.riv /
+                                      swich_robot.riv.
+              Antecedente de la Unidad 2: personaje original de Rive.
+
+
+
+
+                                                                                 Página 7
+Página 8
+5. Registro de usuarios
+Se incorporó el flujo de registro mediante Firebase Authentication. Para
+comprobarlo, se debe crear una cuenta de prueba y verificar que aparezca en
+Authentication.
+
+  Evidencia nueva: sección Cuenta creada en Firebase y formulario de registro
+    institucional. Capturas del teléfono físico y fotograma del mensaje de alta
+                                     correcta.
+
+
+
+
+6. Inicio de sesión
+El formulario dejó de ser únicamente visual y pasó a utilizar autenticación. Se
+debe comprobar el acceso con credenciales válidas y el rechazo de credenciales
+incorrectas.
+
+  Evidencia nueva: login con mensaje global, rechazo de credenciales y acceso
+       correcto con la cuenta temporal Firebase en la aplicación Android.
+
+
+
+
+                                                                           Página 9
+7. Recuperación de contraseña
+Se incorporó la opción para solicitar el restablecimiento de contraseña. La
+comprobación consiste en utilizar una cuenta de prueba y revisar el correo de
+recuperación.
+
+ Recuperación: se grabó la solicitud aceptada por Firebase y su confirmación. La
+   usuaria confirmó haber recibido el mensaje y utilizado el enlace; aportará
+                    personalmente la captura del correo recibido.
+
+
+
+
+8. Cerrar sesión
+Se incorporó el cierre de sesión para regresar al formulario de acceso. Se debe
+comprobar que el usuario no pueda seguir utilizando las pantallas protegidas
+después de salir.
+
+  Evidencia nueva: cierre de sesión CLIENTE y regreso al login, grabados en el
+                                   teléfono físico.
+
+
+
+
+                                                                         Página 10
+9. Preparar el backend
+Se utilizó Spring Boot como backend del catálogo y PostgreSQL para la
+persistencia. Para la prueba local, se debe iniciar la base de datos y el backend y
+comprobar el puerto configurado.
+                          Ejecución real de Spring Boot y PostgreSQL
+
+
+
+
+Backend ejecutado en puerto 8080 con perfil dev y PostgreSQL activo. Se conserva
+la evidencia previa y se adjuntan las comprobaciones actuales de conexión USB y
+                                        de la API.
+
+
+
+
+10. Conectar Flutter con la API
+Se trabajó en api_service.dart para comunicar la aplicación con el backend. La
+dirección de la API debe corresponder al entorno donde se ejecuta Flutter,
+especialmente al probar desde un teléfono.
+                           Código real del servicio REST de Flutter
+
+
+
+
+                                                                           Página 11
+Conexión actual verificada: GET /auth/me y GET /videogames respondieron HTTP
+ 200 con la cuenta temporal Firebase; sin autenticación, el catálogo respondió
+                                  HTTP 401.
+
+
+
+
+                                                                      Página 12
+11. Mostrar el catálogo
+La pantalla products_screen.dart permite presentar los productos obtenidos del
+backend. La prueba consiste en comparar los datos mostrados con los registros
+disponibles en la API.
+
+   Evidencia nueva: catálogo real de once videojuegos, imágenes de Supabase,
+        búsqueda Mario y filtro Acción. Véase el anexo de Android físico.
+
+
+
+
+12. Separar los permisos
+Se diferenciaron los perfiles ADMIN y CLIENTE. El administrador conserva
+Catálogo y Mi cuenta, mientras que el cliente mantiene su flujo de compra.
+                         Implementación real de permisos y flujo de catálogo
+
+
+
+
+                                                                               Página 13
+Las interfaces CLIENTE y ADMIN se verificaron en el dispositivo físico: CLIENTE
+con carrito y compra; ADMIN con Catálogo y Mi cuenta, sin carrito y con gestión
+             de productos. Véanse las capturas nuevas y la matriz.
+
+
+
+
+                                                                      Página 14
+13. Administrar productos
+El perfil ADMIN puede agregar, editar y eliminar productos. Para comprobar la
+persistencia, se debe actualizar el catálogo después de cada operación.
+
+ El CRUD se ejecutó desde una sesión ADMIN real: alta de DEMO_U3_CRUD_1935,
+   edición de precio/stock y eliminación confirmada. Las consultas PostgreSQL
+  verificaron cada estado y la conservación de los once videojuegos originales.
+
+
+
+
+14. Validar restricciones de compra
+El administrador no dispone de carrito ni botones de compra. El backend
+también rechaza sus intentos de compra con HTTP 403, de acuerdo con el reporte
+de implementación.
+                     Implementación de seguridad registrada en el backend
+
+
+
+
+                                                                            Página 15
+    La cuenta CLIENTE real obtuvo HTTP 401 al intentar POST y DELETE
+administrativos; ambas solicitudes fueron rechazadas. La interfaz CLIENTE se
+  grabó; el intento de compra ADMIN se informa por separado en la matriz.
+
+
+
+
+                                                                    Página 16
+15. Pruebas y compilación
+Se repitieron el análisis de Flutter, las pruebas de Flutter con el runtime nativo de
+Rive y las pruebas del backend en PostgreSQL temporal aislado. Las cifras
+verificadas y sus límites se documentan en la sección de validación actualizada.
+                            Resultados reales de pruebas Flutter
+
+                          Resultados reales de pruebas Spring Boot
+
+
+
+
+Verificación del 1 de diciembre de 2026: 52 pruebas Flutter aprobadas. Backend:
+   83 casos reportados, 81 ejecutados correctamente y 2 omitidos (pruebas de
+Gemini en vivo sin configuración para esta ejecución). Cero fallos. El APK ARM64
+actualizado se compiló e instaló en un Samsung Galaxy A24 físico con Android 16.
+       Véanse los registros y las nuevas evidencias al final del documento.
+
+
+
+
+                                                                           Página 17
+16. Comprobación final
+Se recomienda recorrer el registro, acceso, recuperación, catálogo,
+administración y cierre de sesión. Revisar que no se expongan contraseñas,
+tokens ni claves en las capturas.
+
+  Se inició la demostración de la aplicación normal en un Samsung Galaxy A24
+físico conectado mediante USB. Las capturas nuevas corresponden al dispositivo
+     real; los estados completados y pendientes se distinguen en la matriz de
+                                    requisitos.
+
+
+
+
+                                                                        Página 18
+Evidencias del repositorio de código
+Repositorio de la unidad anterior (referencia):
+
+https://github.com/Venus-Semino/login_rive_animation.git
+
+Repositorio actualizado de la Unidad
+3:https://github.com/Venus-Semino/login_rive_animation
+                           Historial real reciente de los repositorios Git
+
+Historial de commits -
+GitHub:https://github.com/Venus-Semino/login_rive_animation/commits/
+ProyectoVideojuego| Backend:
+
+
+
+
+Historial local actualizado en el anexo. Flutter: diez commits en nueve días
+anteriores al 24 de noviembre y siete commits posteriores en tres días. Backend:
+no tiene commits posteriores al Hito 1 en la rama local; existen cambios sin
+publicar. No se realizaron commits ni push.
+
+Para consultar el historial local: git log --oneline --all
+
+
+
+
+                                                                             Página 19
+Evidencias de resultados del repaso
+Pendiente: no se proporcionaron resultados de los repasos teóricos de la Unidad
+3. No se inventan capturas ni calificaciones.
+
+Pendiente de información del repaso correspondiente.
+
+
+
+
+                                                                       Página 20
+Actividades extra
+Pendiente: no se proporcionó evidencia personal de Duolingo ni de otras
+actividades extra.
+
+
+
+
+                                                                      Página 21
+Conclusiones de la unidad 3
+La verificación permitió distinguir el código implementado, los resultados de
+pruebas automatizadas y los recorridos efectivamente observados en el
+dispositivo físico. Las pruebas Flutter y backend respaldan comportamientos
+concretos, mientras que la grabación móvil permite evaluar la interfaz y la
+integración bajo condiciones reales.
+
+La entrega conserva la trazabilidad entre requisito, captura, registro y video. Los
+resultados pendientes requieren la evidencia indicada en la matriz y no se
+consideran aprobados por el solo hecho de existir una implementación. No se
+realizaron commits ni push durante esta preparación.
+
+
+
+
+                                                                          Página 22
+Validación actualizada y demostración en Android
+físico
+Fecha de verificación: 1 de diciembre de 2026. Dispositivo: Samsung Galaxy A24
+(SM-A245M), Android 16, ARM64. Rama Flutter: ProyectoVideojuego. Aplicación
+normal compilada con API_BASE_URL=http://127.0.0.1:8080 y túnel ADB reverse.
+PostgreSQL ya estaba activo; Spring Boot se inició con el perfil dev. El servidor
+respondió HTTP 401 a la consulta de catálogo sin autenticación.
+
+Fuente oficial: https://proyecto-integrador-font-mobile-26-3.netlify.app/ (copia
+consultada en registros/rubrica_oficial.html). La guía usa el puerto 8090; este
+proyecto utiliza el 8080, configurado de forma explícita al compilar, sin modificar
+el código fuente.
+
+Pruebas y trazabilidad del repositorio
+Flutter: https://github.com/Venus-Semino/login_rive_animation
+
+Spring Boot: https://github.com/Venus-Semino/TiendaVideojuegos_PAplicada-
+Venus
+
+Flutter: análisis sin incidencias y 52 pruebas aprobadas. Spring Boot: 83 casos
+reportados, 81 ejecutados, 2 omitidos, 0 errores y 0 fallos. Las pruebas omitidas
+son GeminiLiveTest y AssistantLivePostgresTest; las pruebas automatizadas no
+acreditan una consulta en vivo a Gemini. La demostración móvil y la
+comprobación HTTP autenticada sí obtuvieron posteriormente una respuesta
+real con source=gemini. El script del backend crea una instancia PostgreSQL
+temporal y comprueba la conservación de once fixtures y del historial; no usa la
+base del propietario.
+
+Los resúmenes gráficos siguientes se generaron a partir de registros reales y se
+identifican como tales: no son capturas de la aplicación. Los archivos de salida
+completos están en entrega_u3/registros/. El historial se obtuvo mediante git log;
+no se crearon commits ni se hizo push. Los cambios locales de frontend/backend
+no quedan publicados por incluir un enlace de GitHub.
+
+
+
+
+                                                                          Página 23
+Resumen de registros reales: 90_pruebas_flutter
+
+
+
+
+Resumen de registros reales: 91_pruebas_backend
+
+
+
+
+Resumen de registros reales: 92_historial_commits
+
+
+
+
+                                                    Página 24
+Resumen de registros reales: 93_entorno_usb
+
+Catálogo inicial verificado mediante consulta de solo lectura: 11 videojuegos,
+nueve categorías y URLs públicas de Supabase. Una imagen respondió HTTP 200
+con tipo image/jpeg. La consulta de origen se conserva en
+registros/catalogo_inicial.tsv; no se acreditó mediante esta comprobación la
+captura del panel privado del bucket requerida para Teams.
+
+
+
+
+                                                                         Página 25
+Inicio y robot Rive
+Pantalla de acceso de la aplicación normal en el Samsung Galaxy A24 físico.
+
+
+
+
+Captura real del Samsung Galaxy A24: 01_login_inicial.png
+
+
+
+
+                                                                       Página 26
+Login seguro: mensaje global
+Validación de campos vacíos: mensaje Credenciales inválidas y animación de
+fallo. Los rechazos posteriores de Firebase también conservaron el mensaje
+genérico.
+
+
+
+
+Captura real del Samsung Galaxy A24: 02_login_error_global.png
+
+
+
+
+                                                                      Página 27
+Registro institucional
+Formulario con correo institucional, reglas de contraseña y confirmación.
+
+
+
+
+Captura real del Samsung Galaxy A24: 03_registro_formulario.png
+
+
+
+
+                                                                       Página 28
+Validaciones por campo
+Registro vacío rechazado con errores específicos por campo.
+
+
+
+
+Captura real del Samsung Galaxy A24: 04_registro_validaciones.png
+
+
+
+
+                                                                    Página 29
+Cuenta creada en Firebase
+Fotograma real extraído a los 4,5 segundos del segmento 02: se observa Cuenta
+creada. Inicia sesión para continuar. La contraseña permanece oculta.
+
+
+
+
+Captura real del Samsung Galaxy A24: 06_registro_cuenta_creada.png
+
+
+
+
+                                                                        Página 30
+Error de red y opción de reintentar
+La cuenta temporal accedió desde la app; al no responder Spring Boot se mostró
+Servidor no disponible con Reintentar. Tras reiniciar el backend, el botón
+recuperó el catálogo.
+
+
+
+
+Captura real del Samsung Galaxy A24: 13_servidor_no_disponible.png
+
+
+
+
+                                                                        Página 31
+Catálogo real e imágenes de Supabase
+Once videojuegos recibidos desde Spring Boot/PostgreSQL. Imágenes desde el
+bucket público productos de Supabase; tarjetas con plataforma, precio y stock.
+
+
+
+
+Captura real del Samsung Galaxy A24: 14_catalogo_cliente_real.png
+
+
+
+
+                                                                        Página 32
+Búsqueda por nombre
+Búsqueda Mario en el catálogo real desde la aplicación Android.
+
+
+
+
+Captura real del Samsung Galaxy A24: 15_busqueda_mario.png
+
+
+
+
+                                                                  Página 33
+Filtro de categoría
+Selección de Acción en el catálogo real; se muestran God of War Ragnarök y
+Marvel's Spider-Man 2.
+
+
+
+
+Captura real del Samsung Galaxy A24: 16_filtro_categoria.png
+
+
+
+
+                                                                      Página 34
+Gafete de perfil CLIENTE
+Cuenta temporal Firebase: correo, avatar, fecha de creación, UID expandido y
+Cerrar sesión en Mi cuenta.
+
+
+
+
+Captura real del Samsung Galaxy A24: 17b_perfil_uid.png
+
+
+
+
+                                                                      Página 35
+Robot interactivo y PLAY Assistant
+El robot del encabezado abrió la conversación nativa de PLAY Assistant, con
+sugerencias de consulta.
+
+
+
+
+Captura real del Samsung Galaxy A24: 18_asistente_bienvenida.png
+
+
+
+
+                                                                       Página 36
+Respuesta real de Gemini
+Consulta de disponibilidad a Gemini, con recomendaciones basadas en el
+catálogo real. La comprobación adicional autenticada respondió HTTP 200,
+source=gemini y un videojuego para la consulta del más barato; véase
+registros/gemini_respuesta_real.json.
+
+
+
+
+Captura real del Samsung Galaxy A24: 19_asistente_respuesta.png
+
+
+
+
+                                                                       Página 37
+Cierre de sesión CLIENTE
+Regreso al login tras cerrar la sesión desde Mi cuenta. La sesión de prueba no
+conserva acceso al catálogo al salir.
+
+
+
+
+Captura real del Samsung Galaxy A24: 20_cierre_sesion.png
+
+
+
+
+                                                                        Página 38
+Google Sign-In: comprobación pendiente
+El acceso real mostró No se pudo iniciar sesión con Google. El google-services.json
+Android actual contiene cero clientes OAuth Android y cero clientes OAuth Web;
+el APK no se compiló con GOOGLE_SERVER_CLIENT_ID. Se registra como
+configuración incompleta, sin presentar el acceso como aprobado.
+
+
+
+
+Captura real del Samsung Galaxy A24: 21_google_error.png
+
+
+
+
+                                                                         Página 39
+ADMIN: catálogo sin compra
+Sesión administradora real: solo Catálogo y Mi cuenta, sin pestaña Carrito. La
+identidad y sus permisos provienen de Firebase y del backend.
+
+
+
+
+Captura real del Samsung Galaxy A24: 22_admin_catalogo.png
+
+
+
+
+                                                                        Página 40
+ADMIN: gestión de videojuegos
+Pantalla Mi cuenta con gestión de productos y botón Nuevo videojuego. El
+CLIENTE de prueba no tenía estos controles.
+
+
+
+
+Captura real del Samsung Galaxy A24: 23_admin_gestion.png
+
+
+
+
+                                                                      Página 41
+Crear un videojuego temporal
+Formulario real: DEMO_U3_CRUD_1935, precio $10.00, tres unidades, categoría
+DemoU3, plataforma y URL pública de Supabase.
+
+
+
+
+Captura real del Samsung Galaxy A24: 26_producto_temporal_formulario.png
+
+
+
+
+                                                                           Página 42
+Persistencia del alta en PostgreSQL
+Producto temporal creado desde Flutter. La consulta de solo lectura confirmó ID
+19, precio 10.00 y stock 3.
+
+
+
+
+Captura real del Samsung Galaxy A24: 27_producto_temporal_creado.png
+
+
+
+
+                                                                       Página 43
+Edición persistida
+El mismo producto ID 19 se actualizó desde Flutter: precio 11.50 y stock 4. La
+consulta PostgreSQL confirmó ambos cambios.
+
+
+
+
+Captura real del Samsung Galaxy A24: 30_producto_temporal_editado.png
+
+
+
+
+                                                                         Página 44
+Confirmación de eliminación
+El diálogo identifica explícitamente DEMO_U3_CRUD_1935. No se seleccionó
+ningún videojuego original.
+
+
+
+
+Captura real del Samsung Galaxy A24: 31_eliminar_confirmacion.png
+
+
+
+
+                                                                    Página 45
+Producto temporal eliminado
+Tras confirmar, la app informó Videojuego eliminado y PostgreSQL devolvió cero
+filas para ese nombre. Los once videojuegos originales siguieron idénticos.
+
+
+
+
+Captura real del Samsung Galaxy A24: 32_producto_temporal_eliminado.png
+
+
+
+
+                                                                          Página 46
+Registro: validación antes del envío
+Captura complementaria obtenida durante la grabación: se impide el registro
+vacío y se muestran errores por campo.
+
+
+
+
+Captura real del Samsung Galaxy A24: 34_registro_validaciones_video.png
+
+
+
+
+                                                                          Página 47
+Solicitud de recuperación
+Firebase aceptó la solicitud y la app mostró la confirmación genérica. La usuaria
+confirmó haber recibido y usado el enlace; la captura del correo la aportará ella,
+fuera de esta sesión.
+
+
+
+
+Captura real del Samsung Galaxy A24: 36_recuperacion_confirmacion.png
+
+
+
+
+                                                                         Página 48
+CLIENTE: detalle y compra habilitada
+Detalle del producto temporal de compra: precio $1.50, categoría DemoU3,
+plataforma y tres unidades. El botón Agregar al carrito está disponible para
+CLIENTE.
+
+
+
+
+Captura real del Samsung Galaxy A24: 38_detalle_producto_prueba.png
+
+
+
+
+                                                                        Página 49
+Carrito del CLIENTE
+Solo se agregó DEMO_U3_COMPRA_1939: una unidad, subtotal y total $1.50 MXN;
+la pantalla identifica Compra simulada · Sin cobros reales.
+
+
+
+
+Captura real del Samsung Galaxy A24: 40_carrito_prueba.png
+
+
+
+
+                                                                   Página 50
+Carrito: cantidades y límite de stock
+Se aumentó la selección hasta tres unidades disponibles. No se reservó ni
+modificó stock en esta etapa; se volvió a una unidad antes de pagar.
+
+
+
+
+Captura real del Samsung Galaxy A24: 41_carrito_limite_stock.png
+
+
+
+
+                                                                        Página 51
+Compra simulada confirmada
+Recibo real #12 por $1.50 MXN y una unidad del producto temporal ID 20.
+PostgreSQL confirmó la línea de compra y el stock bajó de tres a dos. El robot
+ejecutó la animación de éxito.
+
+
+
+
+Captura real del Samsung Galaxy A24: 43_compra_confirmacion.png
+
+
+
+
+                                                                         Página 52
+Consulta final del carrito vacío
+Se abrió Carrito al terminar el recorrido, tras volver a acceder con la cuenta
+temporal, y se comprobó que la selección estaba vacía. Esta captura no se utiliza
+por sí sola para demostrar la atomicidad de la compra; esa comprobación
+corresponde al recibo, PostgreSQL y las pruebas automatizadas.
+
+
+
+
+Captura real del Samsung Galaxy A24: 44_carrito_vacio_despues_compra.png
+
+
+
+
+                                                                           Página 53
+Cierre de sesión al terminar
+La cuenta temporal se cerró y se regresó al login. La aplicación quedó instalada
+como aplicación normal, no como ejecutable de pruebas.
+
+
+
+
+Captura real del Samsung Galaxy A24: 45_login_final.png
+
+
+
+
+                                                                        Página 54
+Matriz de requisitos y evidencias
+Requisito oficial        Evidencia / sección       Video                 Estado
+H1 · Login seguro        Login seguro:             00:00–00:08; 00:32–   Verificado: mensaje
+OWASP (5 pts)            mensaje global; inicio    00:44                 genérico, fallo, carga,
+                         y robot Rive                                    éxito y navegación.
+H1 · Registro y          Registro institucional;   00:08–00:22           Verificado en
+validaciones (6 pts)     validaciones; cuenta                            Firebase y teléfono
+                         creada en Firebase                              físico.
+H1 · Recuperación y      Solicitud de              00:22–00:32; 01:53–   Solicitud y logout
+logout (4 pts)           recuperación; cierre      02:01; 04:13–04:27    grabados.
+                         de sesión                                       Recepción/enlace
+                                                                         confirmados por
+                                                                         usuaria; ella añadirá
+                                                                         la captura del correo.
+H1 · Temática, 10+       Catálogo real e           00:44–01:15           Verificado: once
+productos y categoría    imágenes de                                     videojuegos
+(3 pts)                  Supabase; filtro de                             originales y nueve
+                         categoría                                       categorías.
+H1 · Credenciales        Pruebas y                 Sin escena:           Archivos excluidos y
+excluidas de GitHub      trazabilidad;             comprobación          no rastreados en el
+(2 pts)                  registros/credenciales    documental            árbol actual. Historial
+                         _gitignore.txt                                  remoto completo no
+                                                                         auditado.
+H2 · imageUrl +          Catálogo real; crear      00:44–00:54; 02:45–   URL pública
+Supabase productos       producto; respuesta       03:05                 operativa y
+(6 pts)                  HTTP pública de                                 columna/mapeo
+                         imagen                                          usados por la API.
+                                                                         Falta captura del
+                                                                         panel privado del
+                                                                         bucket para Teams.
+H2 · CRUD Flutter–       ADMIN: gestión; alta,     02:31–03:37           Verificado con
+Spring–PostgreSQL (7     edición y borrado del                           consultas PostgreSQL:
+pts)                     producto temporal                               ID 19 creado, editado
+                                                                         y eliminado; once
+                                                                         originales intactos.
+H2 · Diseño y error      Catálogo real; error      00:44–00:54           Verificado: tarjetas y
+con Reintentar (4 pts)   de red y opción de                              recuperación real
+                         reintentar                                      después de
+                                                                         restablecer Spring
+                                                                         Boot.
+
+
+
+
+                                                                                       Página 55
+Requisito oficial         Evidencia / sección      Video                   Estado
+H2 · Buscador y filtros   Búsqueda por             00:54–01:15             Verificado: Mario y
+(3 pts)                   nombre; filtro de                                categoría Acción.
+                          categoría
+H2 · Gafete dentro de     Gafete de perfil         01:15–01:23; 02:19–     Verificado en Mi
+Configuración (3 pts)     CLIENTE; ADMIN:          02:31                   cuenta: correo,
+                          gestión de                                       avatar, fecha de
+                          videojuegos                                      creación, UID y cierre.
+H2 · Google Sign-In (4    Google Sign-In:          02:01–02:07             Pendiente: acceso real
+pts)                      comprobación                                     falló. Sin clientes
+                          pendiente;                                       OAuth Android/Web
+                          diagnostico_google.jso                           en google-
+                          n                                                services.json y sin
+                                                                           GOOGLE_SERVER_CLI
+                                                                           ENT_ID en la
+                                                                           compilación.
+H2 · Dispositivo móvil    Validación               00:00–04:27             Verificado en Galaxy
+y revisión (3 pts)        actualizada; conexión                            A24 físico con
+                          USB y capturas                                   Android 16. La
+                          Android                                          revisión presencial
+                                                                           del 2 de diciembre
+                                                                           sigue pendiente.
+Entrega · Repositorios    Pruebas y                Sin escena: historial   Flutter cumple el
+y commits                 trazabilidad del         documentado             mínimo local: 10
+progresivos               repositorio;                                     commits/9 días antes
+                          auditoria_commits.jso                            del 24 y 7 commits/3
+                          n                                                días después. La
+                                                                           versión actual
+                                                                           contiene cambios sin
+                                                                           publicar; no se hizo
+                                                                           commit ni push.
+Adicional ·               ADMIN sin carrito;       01:15–01:23; 02:07–     UI verificada.
+Restricciones             perfil CLIENTE;          02:31                   POST/DELETE
+CLIENTE / ADMIN           api_cliente_seguridad.                           administrativos del
+                          json                                             CLIENTE real se
+                                                                           rechazaron con HTTP
+                                                                           401. Pruebas aisladas
+                                                                           cubren permisos;
+                                                                           compra ADMIN no se
+                                                                           verificó por API con
+                                                                           su token real.
+
+
+
+
+                                                                                        Página 56
+Requisito oficial       Evidencia / sección     Video                 Estado
+Adicional · Carrito y   Carrito del CLIENTE;    03:37–04:27           Verificado: compra
+compra                  límite de stock;                              #12, una unidad del
+                        compra simulada                               producto de prueba
+                        confirmada                                    ID 20 por $1.50; stock
+                                                                      de 3 a 2; sin cobros
+                                                                      reales.
+Extra · Chatbot con     Robot interactivo y     01:23–01:53           Verificado en móvil y
+Gemini (+6 pts)         PLAY Assistant;                               API autenticada:
+                        respuesta real de                             HTTP 200,
+                        Gemini                                        source=gemini,
+                                                                      catálogo PostgreSQL
+                                                                      real.
+Extra · Animación       Robot interactivo;      01:23–01:34; 04:05–   Verificado: robot
+adicional (+2 pts)      compra simulada         04:13                 secundario Rive y
+                        confirmada                                    animación de éxito en
+                                                                      la compra.
+Extra · Voz o escáner   No implementado         Sin escena            Opcional: no
+(+3 pts)                                                              implementado y no se
+                                                                      atribuye evidencia.
+Portafolio U3 ·         Secciones originales:   No aplica al video    Pendiente de
+Repasos y actividades   resultados del repaso                         evidencias
+personales              y actividades extra                           personales; no se
+                                                                      inventaron
+                                                                      resultados.
+
+
+Pendientes ajenos a la captura de la aplicación
+Los resultados del repaso teórico y las actividades extra de la unidad requieren
+evidencias personales que no se han proporcionado en esta sesión. Se conservan
+sus secciones originales sin inventar resultados. La revisión presencial no puede
+acreditarse con una grabación previa. Las credenciales están excluidas del árbol
+actual según git ls-files; no se presenta esto como una auditoría completa del
+historial remoto de GitHub.
+
+
+
+
+                                                                                   Página 57
+

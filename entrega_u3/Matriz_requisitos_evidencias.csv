@@ -1,0 +1,20 @@
+﻿requisito,paginas_portafolio,evidencia,video,estado
+H1 · Login seguro OWASP (5 pts),26–27,Login seguro: mensaje global; inicio y robot Rive,00:00–00:08; 00:32–00:44,"Verificado: mensaje genérico, fallo, carga, éxito y navegación."
+H1 · Registro y validaciones (6 pts),"28–30, 47",Registro institucional; validaciones; cuenta creada en Firebase,00:08–00:22,Verificado en Firebase y teléfono físico.
+H1 · Recuperación y logout (4 pts),"38, 48, 54",Solicitud de recuperación; cierre de sesión,00:22–00:32; 01:53–02:01; 04:13–04:27,Solicitud y logout grabados. Recepción/enlace confirmados por usuaria; ella añadirá la captura del correo.
+"H1 · Temática, 10+ productos y categoría (3 pts)",32–34,Catálogo real e imágenes de Supabase; filtro de categoría,00:44–01:15,Verificado: once videojuegos originales y nueve categorías.
+H1 · Credenciales excluidas de GitHub (2 pts),"18, 22–25",Pruebas y trazabilidad; registros/credenciales_gitignore.txt,Sin escena: comprobación documental,Archivos excluidos y no rastreados en el árbol actual. Historial remoto completo no auditado.
+H2 · imageUrl + Supabase productos (6 pts),"32, 42–43",Catálogo real; crear producto; respuesta HTTP pública de imagen,00:44–00:54; 02:45–03:05,URL pública operativa y columna/mapeo usados por la API. Falta captura del panel privado del bucket para Teams.
+H2 · CRUD Flutter–Spring–PostgreSQL (7 pts),40–46,"ADMIN: gestión; alta, edición y borrado del producto temporal",02:31–03:37,"Verificado con consultas PostgreSQL: ID 19 creado, editado y eliminado; once originales intactos."
+H2 · Diseño y error con Reintentar (4 pts),31–32,Catálogo real; error de red y opción de reintentar,00:44–00:54,Verificado: tarjetas y recuperación real después de restablecer Spring Boot.
+H2 · Buscador y filtros (3 pts),33–34,Búsqueda por nombre; filtro de categoría,00:54–01:15,Verificado: Mario y categoría Acción.
+H2 · Gafete dentro de Configuración (3 pts),"35, 41",Gafete de perfil CLIENTE; ADMIN: gestión de videojuegos,01:15–01:23; 02:19–02:31,"Verificado en Mi cuenta: correo, avatar, fecha de creación, UID y cierre."
+H2 · Google Sign-In (4 pts),39,Google Sign-In: comprobación pendiente; diagnostico_google.json,02:01–02:07,Pendiente: acceso real falló. Sin clientes OAuth Android/Web en google-services.json y sin GOOGLE_SERVER_CLIENT_ID en la compilación.
+H2 · Dispositivo móvil y revisión (3 pts),22–54,Validación actualizada; conexión USB y capturas Android,00:00–04:27,Verificado en Galaxy A24 físico con Android 16. La revisión presencial del 2 de diciembre sigue pendiente.
+Entrega · Repositorios y commits progresivos,"18, 22–25",Pruebas y trazabilidad del repositorio; auditoria_commits.json,Sin escena: historial documentado,Flutter cumple el mínimo local: 10 commits/9 días antes del 24 y 7 commits/3 días después. La versión actual contiene cambios sin publicar; no se hizo commit ni push.
+Adicional · Restricciones CLIENTE / ADMIN,"35, 40–41",ADMIN sin carrito; perfil CLIENTE; api_cliente_seguridad.json,01:15–01:23; 02:07–02:31,UI verificada. POST/DELETE administrativos del CLIENTE real se rechazaron con HTTP 401. Pruebas aisladas cubren permisos; compra ADMIN no se verificó por API con su token real.
+Adicional · Carrito y compra,49–54,Carrito del CLIENTE; límite de stock; compra simulada confirmada,03:37–04:27,"Verificado: compra #12, una unidad del producto de prueba ID 20 por $1.50; stock de 3 a 2; sin cobros reales."
+Extra · Chatbot con Gemini (+6 pts),36–37,Robot interactivo y PLAY Assistant; respuesta real de Gemini,01:23–01:53,"Verificado en móvil y API autenticada: HTTP 200, source=gemini, catálogo PostgreSQL real."
+Extra · Animación adicional (+2 pts),"36, 52",Robot interactivo; compra simulada confirmada,01:23–01:34; 04:05–04:13,Verificado: robot secundario Rive y animación de éxito en la compra.
+Extra · Voz o escáner (+3 pts),57,No implementado,Sin escena,Opcional: no implementado y no se atribuye evidencia.
+Portafolio U3 · Repasos y actividades personales,"19–20, 57",Secciones originales: resultados del repaso y actividades extra,No aplica al video,Pendiente de evidencias personales; no se inventaron resultados.

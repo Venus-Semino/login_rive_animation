@@ -1,0 +1,72 @@
+[
+  {
+    "name": "mx.edu.tecdesoftware.Venus.TiendaVideojuegos.security.CatalogSecurityTest",
+    "tests": "15",
+    "failures": "0",
+    "errors": "0",
+    "skipped": "0"
+  },
+  {
+    "name": "mx.edu.tecdesoftware.Venus.TiendaVideojuegos.domain.service.GeminiLiveTest",
+    "tests": "1",
+    "failures": "0",
+    "errors": "0",
+    "skipped": "1"
+  },
+  {
+    "name": "mx.edu.tecdesoftware.Venus.TiendaVideojuegos.checkout.CheckoutPostgresTest",
+    "tests": "15",
+    "failures": "0",
+    "errors": "0",
+    "skipped": "0"
+  },
+  {
+    "name": "mx.edu.tecdesoftware.Venus.TiendaVideojuegos.security.VideogameMapperTest",
+    "tests": "2",
+    "failures": "0",
+    "errors": "0",
+    "skipped": "0"
+  },
+  {
+    "name": "mx.edu.tecdesoftware.Venus.TiendaVideojuegos.infrastructure.GeminiAssistantProviderTest",
+    "tests": "5",
+    "failures": "0",
+    "errors": "0",
+    "skipped": "0"
+  },
+  {
+    "name": "mx.edu.tecdesoftware.Venus.TiendaVideojuegos.checkout.AssistantLivePostgresTest",
+    "tests": "1",
+    "failures": "0",
+    "errors": "0",
+    "skipped": "1"
+  },
+  {
+    "name": "mx.edu.tecdesoftware.Venus.TiendaVideojuegos.domain.service.AssistantServiceTest",
+    "tests": "20",
+    "failures": "0",
+    "errors": "0",
+    "skipped": "0"
+  },
+  {
+    "name": "mx.edu.tecdesoftware.Venus.TiendaVideojuegos.ApplicationTests",
+    "tests": "1",
+    "failures": "0",
+    "errors": "0",
+    "skipped": "0"
+  },
+  {
+    "name": "mx.edu.tecdesoftware.Venus.TiendaVideojuegos.security.VideogameServiceTest",
+    "tests": "8",
+    "failures": "0",
+    "errors": "0",
+    "skipped": "0"
+  },
+  {
+    "name": "mx.edu.tecdesoftware.Venus.TiendaVideojuegos.security.FirebaseTokenVerifierTest",
+    "tests": "15",
+    "failures": "0",
+    "errors": "0",
+    "skipped": "0"
+  }
+]

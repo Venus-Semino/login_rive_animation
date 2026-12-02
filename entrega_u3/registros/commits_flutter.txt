@@ -1,0 +1,18 @@
+63836b4 | 2026-11-30T21:53:20-06:00 | Implement feature X to enhance user experience and optimize performance
+257a83f | 2026-11-30T21:46:30-06:00 | Add integration tests for admin and authentication flows, enhance error handling, and improve login screen feedback
+eedd5d1 | 2026-11-30T21:19:19-06:00 | feat: remove Firebase options configuration file
+ae542aa | 2026-11-30T17:04:26-06:00 | feat: integrate PLAY Assistant for product recommendations and chat functionality
+b9e8e94 | 2026-11-29T19:41:59-06:00 | feat: Implement checkout functionality with purchase confirmation
+f56422f | 2026-11-29T18:07:52-06:00 | feat: update videogame application
+fc1f708 | 2026-11-28T19:06:39-06:00 | feat(catalog): implement CRUD, product images and Google authentication
+fade6f7 | 2026-11-24T22:45:11-06:00 | feat: Refactor login and product screens, integrate API service for product retrieval
+e9b97af | 2026-11-23T17:38:04-06:00 | feat: Add authentication screens and components
+83fccce | 2026-11-23T14:20:14-06:00 | feat(products): add ProductsScreen and API service for product retrieval
+5aa87eb | 2026-11-16T22:36:27-06:00 | feat(firebase): integrate Firebase authentication and core services
+d6498b0 | 2026-11-09T17:59:26-06:00 | feat(login): add success/fail triggers with email and password regex validation
+f71893c | 2026-10-21T17:43:44-06:00 | "feat(login): focus-based bear reactions and numLook behavior with typing debounce"
+265d967 | 2026-10-19T17:50:18-06:00 | "feat(rive): wire up isChecking/isHandsUp inputs on login"
+dd05930 | 2026-10-14T17:46:57-06:00 | feat(login): add email and password inputs
+6f33eb5 | 2026-10-12T17:54:17-06:00 | feat(ui): wrap rive animation with SafeArea, Padding, and responsive layout
+a6dd260 | 2026-10-07T17:50:34-06:00 | feat(rive): animation added
+6831631 | 2026-10-05T17:55:13-06:00 | First commit
