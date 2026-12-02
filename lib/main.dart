@@ -1,15 +1,19 @@
 import 'package:flutter/material.dart';
 import 'package:firebase_core/firebase_core.dart';
-import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:login_rive_animation/screens/login_screen.dart';
 
 import 'firebase_options.dart';
-import 'theme/venus_theme.dart';
+<<<<<<< HEAD
+import 'theme/app_theme.dart';
+=======
+>>>>>>> parent of void c43a212 (merge: preserve local robot and product implementation)
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
 
-  await Firebase.initializeApp(options: DefaultFirebaseOptions.currentPlatform);
+  await Firebase.initializeApp(
+    options: DefaultFirebaseOptions.currentPlatform,
+  );
 
   runApp(const MainApp());
 }
@@ -19,14 +23,14 @@ class MainApp extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+<<<<<<< HEAD
     return MaterialApp(
-      title: 'VENUS / PLAY',
-      locale: const Locale('es'),
-      supportedLocales: const [Locale('es')],
-      localizationsDelegates: GlobalMaterialLocalizations.delegates,
-      theme: venusTheme(),
+      theme: AppTheme.dark,
+=======
+    return const MaterialApp(
+>>>>>>> parent of c43a212 (merge: preserve local robot and product implementation)
       debugShowCheckedModeBanner: false,
-      home: const LoginScreen(),
+      home: LoginScreen(),
     );
   }
 }
