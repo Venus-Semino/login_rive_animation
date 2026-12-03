@@ -1,0 +1,6 @@
+{
+  "http": 200,
+  "enabled": true,
+  "web_client_matches": true,
+  "nota": "Consulta autenticada de solo lectura; no se guardaron secretos ni tokens; no se modificó configuración externa."
+}

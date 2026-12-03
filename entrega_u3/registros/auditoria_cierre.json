@@ -1,0 +1,64 @@
+{
+  "Flutter": {
+    "ruta": "/home/venus/UNI/frontend-aplicaciones/PROYECTO/login_videogame",
+    "rama": "ProyectoVideojuego",
+    "remote": "https://github.com/Venus-Semino/login_rive_animation.git",
+    "head": "e02f6372e3d2fba9a174ca8bdf2fef863787761c",
+    "estado": "?? RESPALDO_ENTREGA/\n?? entrega_u3/registros/rubrica_oficial_actual.html",
+    "objetos_sensibles_historicos": [
+      {
+        "objeto": "c5e750da4017be8736f0e712f00ad24c9f0f5d87",
+        "ruta": "lib/firebase_options.dart"
+      }
+    ],
+    "coincidencias_redactadas": [
+      {
+        "tipo": "google_api_key",
+        "ruta": "android/app/google-services.json",
+        "objeto": "a46cf904275ac476d32675b7b9866d95afb69147",
+        "linea": 18,
+        "huella_redactada": "6c71d4befcfb"
+      },
+      {
+        "tipo": "google_api_key",
+        "ruta": "lib/firebase_options.dart",
+        "objeto": "c5e750da4017be8736f0e712f00ad24c9f0f5d87",
+        "linea": 44,
+        "huella_redactada": "f999e62ae076"
+      },
+      {
+        "tipo": "google_api_key",
+        "ruta": "lib/firebase_options.dart",
+        "objeto": "c5e750da4017be8736f0e712f00ad24c9f0f5d87",
+        "linea": 53,
+        "huella_redactada": "6c71d4befcfb"
+      },
+      {
+        "tipo": "google_api_key",
+        "ruta": "lib/firebase_options.dart",
+        "objeto": "c5e750da4017be8736f0e712f00ad24c9f0f5d87",
+        "linea": 61,
+        "huella_redactada": "17653327ae9f"
+      }
+    ],
+    "commits_antes_24": 10,
+    "dias_antes_24": 9,
+    "commits_despues_24": 15,
+    "dias_despues_24": 4,
+    "limite": "Solo refs y objetos disponibles localmente. Sin fetch ni comprobación de accesibilidad GitHub. Las fechas son las guardadas en Git; no prueban publicación."
+  },
+  "Spring Boot": {
+    "ruta": "/home/venus/UNI/frontend-aplicaciones/PROYECTO/base",
+    "rama": "master",
+    "remote": "https://github.com/Venus-Semino/TiendaVideojuegos_PAplicada-Venus.git",
+    "head": "23a63f13a3eb8873e337c64cc7036ace33011211",
+    "estado": "M .gitignore\n M build.gradle\n M src/main/java/mx/edu/tecdesoftware/Venus/TiendaVideojuegos/domain/Videogame.java\n M src/main/java/mx/edu/tecdesoftware/Venus/TiendaVideojuegos/domain/service/VideogameService.java\n M src/main/java/mx/edu/tecdesoftware/Venus/TiendaVideojuegos/persistence/VideojuegoRepository.java\n M src/main/java/mx/edu/tecdesoftware/Venus/TiendaVideojuegos/persistence/entity/Videojuego.java\n M src/main/java/mx/edu/tecdesoftware/Venus/TiendaVideojuegos/persistence/mapper/VideogameMapper.java\n M src/main/java/mx/edu/tecdesoftware/Venus/TiendaVideojuegos/security/JwtFilter.java\n M src/main/java/mx/edu/tecdesoftware/Venus/TiendaVideojuegos/security/SecurityConfig.java\n M src/main/java/mx/edu/tecdesoftware/Venus/TiendaVideojuegos/web/controller/VideogameController.java\n?? database/\n?? gradle/wrapper/gradle-wrapper.properties\n?? src/main/java/mx/edu/tecdesoftware/Venus/TiendaVideojuegos/domain/dto/Assistant.java\n?? src/main/java/mx/edu/tecdesoftware/Venus/TiendaVideojuegos/domain/dto/SimulatedPurchase.java\n?? src/main/java/mx/edu/tecdesoftware/Venus/TiendaVideojuegos/domain/repository/AssistantProvider.java\n?? src/main/java/mx/edu/tecdesoftware/Venus/TiendaVideojuegos/domain/repository/CheckoutRepository.java\n?? src/main/java/mx/edu/tecdesoftware/Venus/TiendaVideojuegos/domain/service/AssistantService.java\n?? src/main/java/mx/edu/tecdesoftware/Venus/TiendaVideojuegos/domain/service/CheckoutService.java\n?? src/main/java/mx/edu/tecdesoftware/Venus/TiendaVideojuegos/infrastructure/\n?? src/main/java/mx/edu/tecdesoftware/Venus/TiendaVideojuegos/persistence/SimulatedPurchaseRepository.java\n?? src/main/java/mx/edu/tecdesoftware/Venus/TiendaVideojuegos/security/FirebaseTokenVerifier.java\n?? src/main/java/mx/edu/tecdesoftware/Venus/TiendaVideojuegos/security/GoogleFirebaseSigningKeys.java\n?? src/main/java/mx/edu/tecdesoftware/Venus/TiendaVideojuegos/web/controller/AssistantController.java\n?? src/main/java/mx/edu/tecdesoftware/Venus/TiendaVideojuegos/web/controller/CheckoutController.java\n?? src/main/java/mx/edu/tecdesoftware/Venus/TiendaVideojuegos/web/controller/SessionController.java\n?? src/test/java/mx/edu/tecdesoftware/Venus/TiendaVideojuegos/checkout/\n?? src/test/java/mx/edu/tecdesoftware/Venus/TiendaVideojuegos/domain/\n?? src/test/java/mx/edu/tecdesoftware/Venus/TiendaVideojuegos/infrastructure/\n?? src/test/java/mx/edu/tecdesoftware/Venus/TiendaVideojuegos/security/",
+    "objetos_sensibles_historicos": [],
+    "coincidencias_redactadas": [],
+    "commits_antes_24": 14,
+    "dias_antes_24": 8,
+    "commits_despues_24": 0,
+    "dias_despues_24": 0,
+    "limite": "Solo refs y objetos disponibles localmente. Sin fetch ni comprobación de accesibilidad GitHub. Las fechas son las guardadas en Git; no prueban publicación."
+  }
+}

@@ -1,0 +1,22 @@
+{
+  "stage": "blocked_or_failed",
+  "real_authentication_verified": false,
+  "checks": {
+    "official_twitch_page": true
+  },
+  "screenshots": [
+    "01_venus_play_web.png",
+    "02_twitch_oficial.png"
+  ],
+  "recording": {
+    "width": 1920,
+    "height": 1080,
+    "fps": 20,
+    "credentials_recorded": false,
+    "frames": 168
+  },
+  "started_at": "2026-12-03T04:41:08.472Z",
+  "official_authorization_host": "www.twitch.tv",
+  "error": "page.waitForURL: Timeout 2700000ms exceeded.",
+  "video": "Twitch_Login_Web_Parcial.mp4"
+}

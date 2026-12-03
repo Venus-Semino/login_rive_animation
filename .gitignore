@@ -60,3 +60,8 @@ android/key.properties
 *.keystore
 *service-account*.json
 *serviceAccount*.json
+
+# Preparación de entrega: copias locales y configuración recibida.
+/RESPALDO_ENTREGA/
+/ENTREGA_TEAMS/
+/entrega_u3/entrada_google/

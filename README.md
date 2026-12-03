@@ -314,7 +314,97 @@ Pendiente externa: Google OAuth de producción y la sesión de cuentas reales (p
 
 Flutter: `lib/models/assistant.dart`, `lib/widgets/assistant_conversation.dart`, integración en `lib/screens/products_screen.dart` y `lib/services/api_service.dart`; selección ABI y exclusión de bibliotecas de otras arquitecturas en `android/app/build.gradle.kts`. Pruebas: `test/assistant_test.dart`, `test/assistant_widget_test.dart`, `integration_test/autonomous_android_test.dart`, `integration_test/evidence_android_test.dart`, `integration_test/keyboard_android_test.dart`, `integration_test/admin_android_test.dart`, `test_driver/integration_driver.dart` y el helper visual de `test/storefront_test.dart`. Herramientas: `tool/run_backend.py`, `tool/check_auth_emulator.py`, `tool/check_android_keyboard.py`.
 
-Backend vecino `../base`: DTO `Assistant`, interfaz `AssistantProvider`, `AssistantService`, `GeminiAssistantProvider`, `AssistantController`, autorización de `/assistant/**` en `SecurityConfig`, exclusión privada en `.gitignore`; pruebas `AssistantServiceTest`, `GeminiAssistantProviderTest`, `GeminiLiveTest`, `AssistantLivePostgresTest`, ampliación de `CheckoutPostgresTest` y runner `database/tests/check_checkout.py`. Se conservaron los cambios de compras, roles y V004 que ya existían. No se realizaron commits ni push.
+Backend vecino `../base`: DTO `Assistant`, interfaz `AssistantProvider`, `AssistantService`, `GeminiAssistantProvider`, `AssistantController`, autorización de `/assistant/**` en `SecurityConfig`, exclusión privada en `.gitignore`; pruebas `AssistantServiceTest`, `GeminiAssistantProviderTest`, `GeminiLiveTest`, `AssistantLivePostgresTest`, ampliación de `CheckoutPostgresTest` y runner `database/tests/check_checkout.py`. Se conservaron los cambios de compras, roles y V004 que ya existían. La compilación nativa de Rive utiliza la misma ABI seleccionada por la aplicación:
+ARM64 para este APK y x86_64 para las pruebas del emulador.
+No se realizaron commits ni push.
+
+## Validación real de Twitch en Flutter Web
+
+Estado actual: **pendiente de autorización personal en Twitch**. No está certificada
+la autenticación real ni se ha generado todavía el video completo solicitado.
+La ventana automatizada llegó a `https://www.twitch.tv/login`; la grabación está
+pausada durante credenciales, segundo factor y consentimiento.
+
+### Ejecutar el entorno
+
+Desde `login_videogame/`, con PostgreSQL local disponible:
+
+```sh
+# Terminal 1: backend real y variables privadas del proyecto.
+python3 tool/run_backend.py
+
+# Terminal 2: Flutter Web en un origen fijo.
+flutter run -d web-server --web-hostname localhost --web-port 3000 \
+  --dart-define=API_BASE_URL=http://127.0.0.1:8080
+```
+
+Abrir `http://localhost:3000/`. El helper utiliza la conexión existente a PostgreSQL
+en `::1:5432`, base `Tienda-videojuegos-venus`, usuario `videojuegos_user` y la
+contraseña disponible mediante `.pgpass` o el entorno. Carga `CATALOG_ADMIN_UID`
+desde `base/.env.local`, Gemini desde `base/.gemini.env` y la clave publishable
+pública de Supabase. Valida el esquema y desactiva la inicialización SQL; no
+ejecuta migraciones, semillas ni borrados.
+
+### Configuración web y comprobaciones realizadas
+
+- Supabase debe permitir exactamente `http://localhost:3000/` como Redirect URL
+  o Site URL. Se solicitó confirmación de ese valor. Se conserva la redirección
+  Android `com.example.loginriveanimation://login-callback/`.
+- PKCE está activo. El retorno web utiliza el origen actual con `/`, sin copiar
+  parámetros OAuth ni fragmentos. El SDK abre OAuth en la misma pestaña.
+- El SDK conserva sesión y verificador en almacenamiento local del mismo origen.
+  La persistencia real tras un retorno y una recarga sigue pendiente de comprobar.
+- CORS real: Spring Boot responde 200 al preflight de `http://localhost:3000` y
+  Supabase Auth responde 200 al preflight del intercambio PKCE. El backend devuelve
+  401 al acceso sin sesión, con el encabezado CORS correspondiente.
+- PostgreSQL está disponible y el catálogo existente contiene 12 videojuegos.
+- Flutter Web abrió VENUS / PLAY, dibujó el robot original y expuso
+  «Continuar con Twitch». El botón navegó a la página oficial de Twitch.
+- 65 pruebas Flutter aprobadas; análisis estático sin incidencias.
+- No se modificaron los archivos `.riv`, el paquete Android ni su intent-filter.
+
+### Automatización y evidencia
+
+```sh
+npm install --prefix .dart_tool/web-e2e playwright
+./.dart_tool/web-e2e/node_modules/.bin/playwright install chromium
+node tool/validate_twitch_web.cjs
+```
+
+Chromium es visible y usa su propio perfil persistente en
+`.dart_tool/web-e2e/profile`. No se copian cookies de otros navegadores.
+El controlador no intercepta respuestas, no fabrica sesiones y no utiliza
+usuarios de prueba. Comprueba el intercambio HTTPS real con Supabase, la respuesta
+real de `/auth/me`, CLIENTE, el evento de reproducción de `happy`, catálogo,
+carrito, chatbot, perfil, persistencia y logout. El carrito se prueba sin comprar.
+
+La grabación MP4 usa 1920 × 1080 y 20 fps. Se omite el intervalo en que la persona
+introduce credenciales/2FA y se ocultan correo e identificador interno del perfil.
+La barra de direcciones y las herramientas de desarrollo no se graban, evitando
+exponer códigos OAuth o tokens. Las capturas de Twitch ocultan campos de entrada.
+
+Capturas reales disponibles:
+[VENUS / PLAY](entrega_u3/Evidencias/01_venus_play_web.png) y
+[Twitch oficial](entrega_u3/Evidencias/02_twitch_oficial.png).
+
+El archivo definitivo se guarda **únicamente cuando el flujo real completo pasa**:
+
+```text
+entrega_u3/Evidencias/Twitch_Login_Web_Demostracion.mp4
+```
+
+El registro de resultados, sin tokens ni datos personales, es
+`entrega_u3/Evidencias/Twitch_Login_Web_Validacion.json`.
+Un archivo con sufijo `_Parcial.mp4` corresponde a un intento incompleto y no
+demuestra la autenticación. No se presenta como el video final.
+
+Única intervención de cuenta pendiente: iniciar sesión y autorizar VENUS PLAY
+en la ventana oficial de Twitch; completar 2FA si Twitch lo solicita. El script
+continúa automáticamente cuando regresa a Flutter. Mientras no ocurra ese retorno,
+rol CLIENTE, animación posterior al acceso, catálogo autenticado, perfil,
+carrito/chatbot y logout reales permanecen sin certificar en web.
+
+No se hicieron commits ni push.
 
 ## Configuración
 
@@ -454,3 +544,103 @@ El helper recuperado compila el runtime del paquete instalado dentro de `.dart_t
 Las pruebas Flutter usan dobles HTTP/Firebase y no escriben en servicios reales. Las pruebas de integración del backend utilizan un PostgreSQL temporal real, con datos sintéticos exclusivos de prueba y un usuario sin privilegios de propietario. Cubren más de 11 productos, filtros combinados, stock, actualización del carrito, autorización de solicitudes, formularios CRUD, navegación, anchos 320/412/800 con texto ampliado, reacciones del login y alternancia 1 → 2 → 1 del secundario.
 
 Las comprobaciones actuales de PLAY Assistant se detallan al principio. Google OAuth y una sesión CLIENTE/ADMIN de producción siguen requiriendo validación con cuentas reales. Las pruebas controladas no se presentan como autenticación de producción.
+
+## Twitch mediante Supabase (Android)
+
+Validación final del 2 de diciembre de 2026. La usuaria confirmó que esta Redirect URL
+ya está agregada y guardada en Supabase Authentication → URL Configuration:
+
+```text
+com.example.loginriveanimation://login-callback/
+```
+
+El paquete sigue siendo `com.example.login_rive_animation`. El esquema del retorno
+omite los guiones bajos porque no son válidos en un URI. El callback registrado en
+Twitch sigue siendo `https://ahyvwepvaergvxopyfjt.supabase.co/auth/v1/callback`.
+No se requiere otra configuración del proveedor para las pruebas realizadas.
+
+La app usa navegador externo y PKCE. Flutter y Spring Boot incluyen únicamente la
+clave publishable pública del proyecto. Se puede sustituir con
+`--dart-define=SUPABASE_PUBLISHABLE_KEY=...` en Flutter y la variable
+`SUPABASE_PUBLISHABLE_KEY` en Spring Boot; se admite también `SUPABASE_PUBLIC_KEY`.
+Se rechazan claves secretas y claves con rol `service_role`.
+
+Spring Boot consulta `/auth/v1/user` con el access token de Supabase, comprueba el
+proveedor en `app_metadata` y asigna exclusivamente CLIENTE a `twitch:<uuid>`.
+Nunca se confía en `user_metadata` para otorgar permisos. Antes de reproducir
+`happy` y navegar, Flutter exige que `/auth/me` confirme ese UID, `role=CLIENTE` y
+`canManageCatalog=false`, incluso cuando se inyecta el lanzamiento OAuth de prueba.
+Correo y Google siguen usando Firebase. Las cuentas no se fusionan por correo y
+el historial existente conserva sus identidades. Los archivos `.riv` originales
+no se modificaron.
+
+### Validaciones autónomas
+
+- 64 pruebas Flutter aprobadas, incluidos carrito, compras, chatbot y robots.
+- 89 pruebas de backend aprobadas con PostgreSQL temporal; 2 pruebas
+  dependientes de servicios externos se omitieron. Se verificaron permisos,
+  idempotencia, stock, separación de compras Firebase/Twitch e historial intacto.
+- Análisis estático sin incidencias.
+- Suite nativa Twitch aprobada en un Android 35 aislado: el host envía un intent
+  VIEW a la actividad real; `app_links` entrega el retorno a Supabase Flutter;
+  el SDK intercambia el código con su verificador PKCE; se comprueban CLIENTE,
+  `happy`, catálogo, nombre/correo/UID del perfil y cierre de ambas sesiones.
+  También se rechaza ADMIN antes de celebrar o navegar.
+- Regresión nativa Firebase aprobada: formularios, recuperación, error/reintento
+  de red, login con SDK, `sad`/`happy`, perfil, logout y credencial Google emulada.
+- Supabase real acepta la clave pública, tiene Twitch habilitado y responde 302
+  hacia `id.twitch.tv` con el callback correcto. El backend real devuelve 401 al
+  catálogo sin sesión y a un token Twitch falsificado.
+
+La suite nativa usa respuestas HTTP controladas para Supabase y el backend; sus
+tokens sintéticos no son credenciales de producción. El intent, el SDK, PKCE,
+los widgets y el cierre de sesión sí se ejecutan en Android. Esta comprobación
+no certifica el consentimiento de una cuenta real ni el intercambio de Twitch
+con Supabase en producción. No se crearon usuarios reales ni se modificaron
+compras o productos de la base del propietario.
+
+Evidencia local: [resultado Android](build/twitch-android-final.json),
+[registro Twitch](build/twitch-android-final.log),
+[regresión Firebase](build/twitch-final-firebase-android.log),
+[proveedor real](build/twitch-public-config.json),
+[rechazo de tokens falsificados](build/twitch-live-backend-security.json).
+
+Para repetir las pruebas con un emulador Android ya arrancado:
+
+```sh
+# No admite dispositivos físicos; usa solo fixtures HTTP controlados.
+python3 tool/check_twitch_android.py emulator-5562
+# Firebase Authentication Emulator debe estar escuchando en localhost:9099.
+adb -s emulator-5562 reverse tcp:9099 tcp:9099
+flutter drive --no-pub --driver=test_driver/integration_driver.dart \
+  --target=integration_test/auth_audit_android_test.dart -d emulator-5562 \
+  --dart-define=AUTH_EMULATOR_HOST=127.0.0.1
+# Desde base/: crea PostgreSQL temporal y verifica permisos, compras e historial.
+python3 database/tests/check_checkout.py
+```
+
+### APK definitivo
+
+[VENUS PLAY — Twitch, release ARM64](build/app/outputs/flutter-apk/venus-play-twitch-release.apk).
+Tamaño: 25.2 MB. Firma v2 verificada y mismo certificado que el APK de depuración
+existente. [SHA-256](build/app/outputs/flutter-apk/venus-play-twitch-release.apk.sha256)
+y [verificación del artefacto](build/twitch-final-artifact.json).
+Es la aplicación normal desde `lib/main.dart`, sin servidor de prueba ni Firebase
+Emulator. Mantiene el paquete, la versión y la clave de firma ya configurada en
+el proyecto (debug), para conservar compatibilidad con la instalación existente.
+La conexión al backend conserva la modalidad anterior por USB:
+`API_BASE_URL=http://127.0.0.1:8080`; el servidor Spring Boot debe estar disponible
+a través de la conexión ADB ya documentada en este README. No incorpora credenciales
+privadas de Firebase, Twitch ni Supabase.
+
+```sh
+flutter build apk --release --target-platform android-arm64 \
+  --dart-define=API_BASE_URL=http://127.0.0.1:8080
+```
+
+Único paso pendiente de la usuaria: en la aplicación, pulsar **Continuar con Twitch**,
+iniciar sesión con su cuenta y autorizar **VENUS PLAY** en Twitch (incluido 2FA si
+Twitch lo solicita).
+La compilación nativa de Rive utiliza la misma ABI seleccionada por la aplicación:
+ARM64 para este APK y x86_64 para las pruebas del emulador.
+No se realizaron commits ni push.

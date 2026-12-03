@@ -5,11 +5,14 @@ import 'package:login_rive_animation/screens/login_screen.dart';
 
 import 'firebase_options.dart';
 import 'theme/venus_theme.dart';
+import 'services/twitch_auth_service.dart';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
 
   await Firebase.initializeApp(options: DefaultFirebaseOptions.currentPlatform);
+
+  await TwitchAuthService.initialize();
 
   runApp(const MainApp());
 }

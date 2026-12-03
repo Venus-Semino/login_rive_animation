@@ -115,7 +115,14 @@ void main() {
         );
       }
       final auth = FirebaseAuth.instance;
-      await auth.useAuthEmulator('10.0.2.2', 9099);
+      await auth.useAuthEmulator(
+        const String.fromEnvironment(
+          'AUTH_EMULATOR_HOST',
+          defaultValue: '10.0.2.2',
+        ),
+        9099,
+        automaticHostMapping: false,
+      );
       final email =
           'audit-${DateTime.now().microsecondsSinceEpoch}@tecdesoftware.edu.mx';
       const password = 'TemporalSegura1!';
@@ -158,7 +165,11 @@ void main() {
       // Tras deshabilitar/habilitar el campo, el stub TestTextInput nativo puede
       // conservar un cliente obsoleto. Esta prueba comprueba auth y navegación;
       // el IME real se comprueba en keyboard_android_test.dart.
-      tester.widget<TextField>(find.byKey(const ValueKey('login-password'))).controller!.text = password;
+      tester
+              .widget<TextField>(find.byKey(const ValueKey('login-password')))
+              .controller!
+              .text =
+          password;
       await tester.pump();
       expect(
         tester
@@ -207,4 +218,41 @@ void main() {
       await tester.pumpWidget(const SizedBox());
     },
   );
+  testWidgets('Google: SDK Firebase acepta credencial exclusivamente emulada', (
+    tester,
+  ) async {
+    if (Firebase.apps.isEmpty) {
+      await Firebase.initializeApp(
+        options: DefaultFirebaseOptions.currentPlatform,
+      );
+    }
+    final auth = FirebaseAuth.instance;
+    await auth.useAuthEmulator(
+      const String.fromEnvironment(
+        'AUTH_EMULATOR_HOST',
+        defaultValue: '10.0.2.2',
+      ),
+      9099,
+      automaticHostMapping: false,
+    );
+    String encode(Map<String, dynamic> value) =>
+        base64Url.encode(utf8.encode(jsonEncode(value))).replaceAll('=', '');
+    final now = DateTime.now().millisecondsSinceEpoch ~/ 1000;
+    final token =
+        '${encode({'alg': 'none', 'typ': 'JWT'})}.${encode({'iss': 'https://accounts.google.com', 'aud': 'emulator-only', 'sub': 'google-emulator-$now', 'email': 'google-$now@correo.test', 'email_verified': true, 'iat': now, 'exp': now + 3600})}.';
+    try {
+      final signed = await auth.signInWithCredential(
+        GoogleAuthProvider.credential(idToken: token),
+      );
+      expect(
+        signed.user!.providerData.any(
+          (provider) => provider.providerId == 'google.com',
+        ),
+        isTrue,
+      );
+    } finally {
+      if (auth.currentUser != null) await auth.currentUser!.delete();
+      await auth.signOut();
+    }
+  });
 }

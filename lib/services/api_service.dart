@@ -4,6 +4,7 @@ import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/foundation.dart';
 import 'package:http/http.dart' as http;
 
+import 'twitch_auth_service.dart';
 import '../models/catalog.dart';
 import '../models/assistant.dart';
 import '../models/checkout.dart';
@@ -24,12 +25,15 @@ class ApiService {
   }) : _client = client ?? http.Client(),
        _tokenProvider =
            tokenProvider ??
-           (() async => FirebaseAuth.instance.currentUser?.getIdToken()),
+           (() async => TwitchAuthService.active
+               ? TwitchAuthService.token()
+               : FirebaseAuth.instance.currentUser?.getIdToken()),
        _tokenRefresher =
            tokenRefresher ??
            (tokenProvider == null
-               ? (() async =>
-                     FirebaseAuth.instance.currentUser?.getIdToken(true))
+               ? (() async => TwitchAuthService.active
+                     ? TwitchAuthService.token(refresh: true)
+                     : FirebaseAuth.instance.currentUser?.getIdToken(true))
                : null);
 
   static const _configuredUrl = String.fromEnvironment('API_BASE_URL');
@@ -106,6 +110,16 @@ class ApiService {
       (await _request('GET', '/auth/me')
           as Map<String, dynamic>)['canManageCatalog'] ==
       true;
+  Future<void> verifyTwitchSession(String userId) async {
+    final session = await _request('GET', '/auth/me');
+    if (session is! Map ||
+        session['uid'] != 'twitch:$userId' ||
+        session['role'] != 'CLIENTE' ||
+        session['canManageCatalog'] != false) {
+      throw const ApiException('Permisos de Twitch inválidos.');
+    }
+  }
+
   Future<List<Map<String, dynamic>>> getConsoles() async =>
       (await _request('GET', '/consoles') as List).cast<Map<String, dynamic>>();
   Future<void> saveGame(Map<String, dynamic> data, {int? id}) async {

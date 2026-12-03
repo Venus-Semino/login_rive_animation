@@ -1,0 +1,62 @@
+[
+  {
+    "repo": "/home/venus/UNI/frontend-aplicaciones/PROYECTO/login_videogame",
+    "ruta": "firebase-debug.log",
+    "rastreado": false,
+    "nota": "Config Firebase cliente no equivale a clave privada; revisar restricciones. Propiedades/env/logs quedan fuera de Teams."
+  },
+  {
+    "repo": "/home/venus/UNI/frontend-aplicaciones/PROYECTO/login_videogame",
+    "ruta": "lib/firebase_options.dart",
+    "rastreado": false,
+    "nota": "Config Firebase cliente no equivale a clave privada; revisar restricciones. Propiedades/env/logs quedan fuera de Teams."
+  },
+  {
+    "repo": "/home/venus/UNI/frontend-aplicaciones/PROYECTO/login_videogame",
+    "ruta": "android/app/google-services.json",
+    "rastreado": true,
+    "nota": "Config Firebase cliente no equivale a clave privada; revisar restricciones. Propiedades/env/logs quedan fuera de Teams."
+  },
+  {
+    "repo": "/home/venus/UNI/frontend-aplicaciones/PROYECTO/login_videogame",
+    "ruta": "macos/Flutter/ephemeral/flutter_native_integration.env",
+    "rastreado": false,
+    "nota": "Config Firebase cliente no equivale a clave privada; revisar restricciones. Propiedades/env/logs quedan fuera de Teams."
+  },
+  {
+    "repo": "/home/venus/UNI/frontend-aplicaciones/PROYECTO/login_videogame",
+    "ruta": "ios/Flutter/ephemeral/flutter_native_integration.env",
+    "rastreado": false,
+    "nota": "Config Firebase cliente no equivale a clave privada; revisar restricciones. Propiedades/env/logs quedan fuera de Teams."
+  },
+  {
+    "repo": "/home/venus/UNI/frontend-aplicaciones/PROYECTO/login_videogame",
+    "ruta": "entrega_u3/entrada_google/google-services.json",
+    "rastreado": false,
+    "nota": "Config Firebase cliente no equivale a clave privada; revisar restricciones. Propiedades/env/logs quedan fuera de Teams."
+  },
+  {
+    "repo": "/home/venus/UNI/frontend-aplicaciones/PROYECTO/base",
+    "ruta": ".gemini.env",
+    "rastreado": false,
+    "nota": "Config Firebase cliente no equivale a clave privada; revisar restricciones. Propiedades/env/logs quedan fuera de Teams."
+  },
+  {
+    "repo": "/home/venus/UNI/frontend-aplicaciones/PROYECTO/base",
+    "ruta": ".env.local",
+    "rastreado": false,
+    "nota": "Config Firebase cliente no equivale a clave privada; revisar restricciones. Propiedades/env/logs quedan fuera de Teams."
+  },
+  {
+    "repo": "/home/venus/UNI/frontend-aplicaciones/PROYECTO/base",
+    "ruta": "bin/main/application-dev.properties",
+    "rastreado": false,
+    "nota": "Config Firebase cliente no equivale a clave privada; revisar restricciones. Propiedades/env/logs quedan fuera de Teams."
+  },
+  {
+    "repo": "/home/venus/UNI/frontend-aplicaciones/PROYECTO/base",
+    "ruta": "src/main/resources/application-dev.properties",
+    "rastreado": false,
+    "nota": "Config Firebase cliente no equivale a clave privada; revisar restricciones. Propiedades/env/logs quedan fuera de Teams."
+  }
+]

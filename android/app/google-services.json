@@ -12,7 +12,20 @@
           "package_name": "com.example.login_rive_animation"
         }
       },
-      "oauth_client": [],
+      "oauth_client": [
+        {
+          "client_id": "800907130482-6um9dte8m2q0vr2frukhvbd1qn8ahe91.apps.googleusercontent.com",
+          "client_type": 1,
+          "android_info": {
+            "package_name": "com.example.login_rive_animation",
+            "certificate_hash": "f98e62c3e0962241b89f6105b7a05b9393d93078"
+          }
+        },
+        {
+          "client_id": "800907130482-klk5qb5ljop93guhgjic3qfo6ntqiro9.apps.googleusercontent.com",
+          "client_type": 3
+        }
+      ],
       "api_key": [
         {
           "current_key": "AIzaSyDUxrq6gj92A5kFDb5_9sXc7RLjrjYIs6w"
@@ -20,7 +33,19 @@
       ],
       "services": {
         "appinvite_service": {
-          "other_platform_oauth_client": []
+          "other_platform_oauth_client": [
+            {
+              "client_id": "800907130482-klk5qb5ljop93guhgjic3qfo6ntqiro9.apps.googleusercontent.com",
+              "client_type": 3
+            },
+            {
+              "client_id": "800907130482-e2rjju66uodtd5qrbkh3ecbld6a7s0vn.apps.googleusercontent.com",
+              "client_type": 2,
+              "ios_info": {
+                "bundle_id": "com.example.loginRiveAnimation"
+              }
+            }
+          ]
         }
       }
     }

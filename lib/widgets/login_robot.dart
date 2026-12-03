@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/foundation.dart';
 import 'package:rive/rive.dart' as rive;
 
 enum RobotReaction { idle, greeting, success, failure }
@@ -152,6 +153,9 @@ class _LoginRobotState extends State<LoginRobot> {
       if (selected != null) {
         selected.reset();
         selected.isActive = true;
+        if (kDebugMode && controller.reaction == RobotReaction.success) {
+          debugPrint('VenusRobot stage=happy_rendered');
+        }
       }
       _changingReaction = false;
     }

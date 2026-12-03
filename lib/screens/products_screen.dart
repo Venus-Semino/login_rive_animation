@@ -1,3 +1,4 @@
+import '../services/twitch_auth_service.dart';
 import 'dart:async';
 
 import 'package:flutter/material.dart';
@@ -180,7 +181,10 @@ class _ProductsScreenState extends State<ProductsScreen> {
   Future<void> _signOut() async {
     setState(() => _signingOut = true);
     try {
-      await (widget.onSignOut?.call() ?? FirebaseAuth.instance.signOut());
+      await (widget.onSignOut?.call() ?? (() async {
+        await TwitchAuthService.signOut();
+        await FirebaseAuth.instance.signOut();
+      })());
       if (mounted) {
         Navigator.of(context).pushAndRemoveUntil(
           MaterialPageRoute<void>(builder: (_) => const LoginScreen()),
@@ -1016,6 +1020,11 @@ class _ProductsScreenState extends State<ProductsScreen> {
         (widget.accountLabel == null
             ? FirebaseAuth.instance.currentUser
             : null);
+    final twitch = widget.accountLabel == null && TwitchAuthService.active
+        ? TwitchAuthService.client!.auth.currentUser : null;
+    final photo = twitch?.userMetadata?['avatar_url'] as String? ?? user?.photoURL;
+    final name = twitch?.userMetadata?['full_name'] as String? ??
+        twitch?.userMetadata?['name'] as String? ?? user?.displayName;
     return ListView(
       padding: const EdgeInsets.all(24),
       children: [
@@ -1026,7 +1035,7 @@ class _ProductsScreenState extends State<ProductsScreen> {
         const SizedBox(height: 24),
         Align(
           alignment: Alignment.centerLeft,
-          child: user?.photoURL == null
+          child: photo == null
               ? const CircleAvatar(
                   radius: 28,
                   backgroundColor: venusIce,
@@ -1034,7 +1043,7 @@ class _ProductsScreenState extends State<ProductsScreen> {
                 )
               : ClipOval(
                   child: Image.network(
-                    user!.photoURL!,
+                    photo,
                     width: 56,
                     height: 56,
                     fit: BoxFit.cover,
@@ -1047,13 +1056,13 @@ class _ProductsScreenState extends State<ProductsScreen> {
                 ),
         ),
         const SizedBox(height: 16),
-        if (user?.displayName?.isNotEmpty == true)
+        if (name?.isNotEmpty == true)
           Text(
-            user!.displayName!,
+            name!,
             style: const TextStyle(fontSize: 20, fontWeight: FontWeight.bold),
           ),
         Text(
-          widget.accountLabel ?? user?.email ?? 'Cuenta VENUS / PLAY',
+          widget.accountLabel ?? twitch?.email ?? user?.email ?? 'Cuenta VENUS / PLAY',
           style: const TextStyle(fontSize: 18, fontWeight: FontWeight.w600),
         ),
         if (user?.metadata.creationTime != null)
@@ -1061,7 +1070,7 @@ class _ProductsScreenState extends State<ProductsScreen> {
             'Cuenta creada el ${MaterialLocalizations.of(context).formatMediumDate(user!.metadata.creationTime!.toLocal())}',
             style: const TextStyle(color: venusBlue),
           ),
-        if (user != null)
+        if (user != null || twitch != null)
           ExpansionTile(
             tilePadding: EdgeInsets.zero,
             title: const Text('Información de la cuenta'),
@@ -1069,7 +1078,7 @@ class _ProductsScreenState extends State<ProductsScreen> {
               Align(
                 alignment: Alignment.centerLeft,
                 child: SelectableText(
-                  'UID: ${user.uid}',
+                  'UID: ${twitch != null ? 'twitch:${twitch.id}' : user!.uid}',
                   style: const TextStyle(fontSize: 12),
                 ),
               ),

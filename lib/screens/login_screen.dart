@@ -1,6 +1,9 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/foundation.dart';
 
 import '../services/google_auth_service.dart';
+import '../services/twitch_auth_service.dart';
+import '../services/api_service.dart';
 import '../widgets/login_robot.dart';
 import 'auth_support_screen.dart';
 
@@ -10,11 +13,15 @@ import '../theme/venus_theme.dart';
 import 'dart:async'; // 3.1 importar variable
 
 import 'package:firebase_auth/firebase_auth.dart';
+import 'package:supabase_flutter/supabase_flutter.dart'
+    show AuthState, AuthChangeEvent;
 
 import 'package:login_rive_animation/screens/products_screen.dart';
 
 class LoginScreen extends StatefulWidget {
-  const LoginScreen({super.key});
+  const LoginScreen({super.key, this.twitchLogin});
+
+  final Future<void> Function()? twitchLogin;
 
   @override
   State<LoginScreen> createState() => _LoginScreenState();
@@ -29,6 +36,7 @@ class _LoginScreenState extends State<LoginScreen> {
 
   //3.2 timer para detener el recorrido de la mirada
   Timer? _typingDebounce;
+  StreamSubscription<AuthState>? _twitchAuthSubscription;
 
   // 2.1 Crear variables para FocusNode
   final _emailFocus = FocusNode();
@@ -62,6 +70,7 @@ class _LoginScreenState extends State<LoginScreen> {
       loginError = null;
     });
     try {
+      await TwitchAuthService.signOut();
       await FirebaseAuth.instance.signInWithEmailAndPassword(
         email: email,
         password: password,
@@ -80,6 +89,7 @@ class _LoginScreenState extends State<LoginScreen> {
 
   Future<void> _celebrateAndNavigate() async {
     if (!mounted) return;
+    if (kDebugMode) debugPrint('VenusAuth stage=happy');
     _robot.succeed();
     await Future<void>.delayed(const Duration(milliseconds: 1200));
     if (!mounted) return;
@@ -98,9 +108,11 @@ class _LoginScreenState extends State<LoginScreen> {
       loginError = null;
     });
     try {
+      await TwitchAuthService.signOut();
       final result = await _google.signIn(FirebaseAuth.instance);
       if (!mounted) return;
       if (result == null) {
+        if (kDebugMode) debugPrint('GoogleAuth stage=canceled');
         setState(() => isLoading = false);
         return;
       }
@@ -114,7 +126,75 @@ class _LoginScreenState extends State<LoginScreen> {
       _robot.fail();
       return;
     }
+    if (kDebugMode) debugPrint('GoogleAuth stage=navigation_requested');
     await _celebrateAndNavigate();
+  }
+
+  Future<void> _onTwitchLogin() async {
+    if (isLoading) return;
+    FocusScope.of(context).unfocus();
+    _typingDebounce?.cancel();
+    _robot.reset();
+    setState(() {
+      isLoading = true;
+      loginError = null;
+    });
+    try {
+      if (widget.twitchLogin != null) {
+        await widget.twitchLogin!();
+      } else {
+        await TwitchAuthService.signIn();
+      }
+      await _validateTwitchSession();
+      await _celebrateAndNavigate();
+    } catch (_) {
+      try {
+        await TwitchAuthService.signOut();
+      } catch (_) {}
+      if (!mounted) return;
+      setState(() {
+        isLoading = false;
+        loginError = TwitchAuthService.configured
+            ? 'No se pudo iniciar sesión con Twitch. Intenta nuevamente.'
+            : 'Falta configurar la clave pública de Supabase.';
+      });
+      _robot.fail();
+    }
+  }
+
+  Future<void> _validateTwitchSession() async {
+    final user = TwitchAuthService.client?.auth.currentUser;
+    if (!TwitchAuthService.active || user == null) {
+      throw StateError('No hay una sesión válida de Twitch.');
+    }
+    final api = ApiService();
+    try {
+      await api.verifyTwitchSession(user.id);
+      if (kDebugMode) debugPrint('VenusAuth stage=client_validated');
+    } finally {
+      api.dispose();
+    }
+    await FirebaseAuth.instance.signOut();
+  }
+
+  Future<void> _restoreTwitchSession() async {
+    if (!mounted || isLoading) return;
+    setState(() => isLoading = true);
+    try {
+      await _validateTwitchSession();
+      await _celebrateAndNavigate();
+    } catch (_) {
+      try {
+        await TwitchAuthService.signOut();
+      } catch (_) {}
+      if (!mounted) return;
+      setState(() {
+        isLoading = false;
+        loginError =
+            'Tu sesión de Twitch no fue aceptada. Vuelve a iniciar sesión.';
+      });
+      _robot.fail();
+    }
   }
 
   Future<void> _openAuthSupport(bool registration) async {
@@ -140,6 +220,26 @@ class _LoginScreenState extends State<LoginScreen> {
   @override
   void initState() {
     super.initState();
+    // Android can deliver the OAuth callback after the initial frame.
+    _twitchAuthSubscription = TwitchAuthService.client?.auth.onAuthStateChange
+        .listen(
+          (state) {
+            if (state.event == AuthChangeEvent.signedIn &&
+                TwitchAuthService.active &&
+                mounted &&
+                !isLoading) {
+              unawaited(_restoreTwitchSession());
+            }
+          },
+          onError: (
+            Object _,
+          ) {}, // The active OAuth flow displays callback errors.
+        );
+    if (TwitchAuthService.active) {
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (mounted) unawaited(_restoreTwitchSession());
+      });
+    }
     _emailFocus.addListener(() {
       _typingDebounce?.cancel();
       if (_emailFocus.hasFocus) {
@@ -299,6 +399,12 @@ class _LoginScreenState extends State<LoginScreen> {
                           : () => _openAuthSupport(true),
                       child: const Text('Crear una cuenta'),
                     ),
+                    OutlinedButton.icon(
+                      key: const ValueKey('login-twitch'),
+                      onPressed: isLoading ? null : _onTwitchLogin,
+                      icon: const Icon(Icons.videogame_asset_outlined),
+                      label: const Text('Continuar con Twitch'),
+                    ),
                     if (_google.supported) ...[
                       const SizedBox(height: 12),
                       OutlinedButton.icon(
@@ -319,6 +425,7 @@ class _LoginScreenState extends State<LoginScreen> {
 
   @override
   void dispose() {
+    unawaited(_twitchAuthSubscription?.cancel());
     _typingDebounce?.cancel();
     _emailFocus.dispose();
     _passwordFocus.dispose();

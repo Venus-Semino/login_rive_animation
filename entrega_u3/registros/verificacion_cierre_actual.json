@@ -1,0 +1,18 @@
+{
+  "word_paginas": 48,
+  "word_indice_y_paginacion_actualizados": true,
+  "imagenes_validas_preservadas": true,
+  "google_real": "Capturas de recorrido anterior conservadas; último intento reportado sin catálogo. Validación final pendiente, no aprobado.",
+  "video_original_segundos": 267.933333,
+  "video_corregido": "pendiente recuperar transferencia del Samsung; no producido todavía",
+  "captura_supabase": "pendiente",
+  "captura_correo": "pendiente",
+  "commits_realizados_por_agente": 0,
+  "push_realizados_por_agente": 0,
+  "firebase_config_externa_modificada": false,
+  "idioma_samsung": "es-MX autorizado",
+  "api_estado_final": "Servicio temporal de usuario venus-backend-u3 activo; HTTP 401 sin credenciales",
+  "archivo_nuevo_usuaria": "pendiente identificar; no se modificaron Word de Descargas",
+  "ultimo_reporte_usuaria": "No me mandó al catálogo",
+  "google_validacion_final": "Pendiente: reproducir último intento y contrastar autenticación, navegación y API. No aprobado."
+}

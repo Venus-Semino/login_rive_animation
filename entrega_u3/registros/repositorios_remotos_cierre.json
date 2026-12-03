@@ -1,0 +1,12 @@
+{
+  "Flutter": {
+    "rama": "ProyectoVideojuego",
+    "commit_remoto": "e02f6372e3d2fba9a174ca8bdf2fef863787761c",
+    "url": "https://github.com/Venus-Semino/login_rive_animation/tree/ProyectoVideojuego"
+  },
+  "Spring Boot": {
+    "rama": "master",
+    "commit_remoto": "23a63f13a3eb8873e337c64cc7036ace33011211",
+    "url": "https://github.com/Venus-Semino/TiendaVideojuegos_PAplicada-Venus/tree/master"
+  }
+}

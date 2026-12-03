@@ -1,0 +1,31 @@
+{
+  "proyecto": "flutter-spring-venus",
+  "applicationId": "com.example.login_rive_animation",
+  "paquete_json": "com.example.login_rive_animation",
+  "oauth_android": 1,
+  "oauth_web": 1,
+  "sha1_apk_local": "F9:8E:62:C3:E0:96:22:41:B8:9F:61:05:B7:A0:5B:93:93:D9:30:78",
+  "sha256_apk_local": "C3:E5:79:93:36:72:48:49:4A:2B:45:36:FB:98:5E:2D:8D:90:E1:8F:CB:AD:24:30:BE:EC:88:05:4E:4C:49:50",
+  "apk_local": "build/app/outputs/flutter-apk/app-debug.apk",
+  "apk_local_sha256": "431a12022121b8f15fa44cb36cbaa3ffa7127dbd50921ab50d6dcc85eb97df9c",
+  "apk_instalada": "Verificada mediante adb pull y apksigner: com.example.login_rive_animation; SHA-1 y SHA-256 coinciden con APK local",
+  "firebase_auth_correo": "Registros anteriores de alta/login HTTP 200; no comprueban proveedor Google habilitado.",
+  "firebase_console": "Consulta autenticada HTTP 200: Google enabled=true y web_client_matches=true. No hubo modificaciones externas.",
+  "causa_local_confirmada": "Configuración antigua sin clientes OAuth. JSON nuevo contiene cliente Android con SHA-1 instalado y cliente Web coincidente con Firebase. Compilación e instalación completadas.",
+  "resultado_real_google": "Último intento reportado por usuaria: no llegó al catálogo. Requiere diagnóstico con el Samsung conectado. No aprobado.",
+  "fuentes": [
+    "https://firebase.google.com/docs/auth/android/google-signin",
+    "https://pub.dev/packages/google_sign_in_android"
+  ],
+  "json_actualizado": "Archivo proporcionado por usuaria en entrega_u3/entrada_google/google-services.json; ya aplicado en android/app/google-services.json",
+  "evidencias_reales": [
+    "49_google_catalogo_real.png",
+    "50_google_perfil_admin_final.png",
+    "51_google_uid_admin_final.png"
+  ],
+  "video_google": "Toma realizada en /sdcard/venus_u3_google_es_final.mp4; transferencia interrumpida, copia local incompleta sin moov. Pendiente recuperar del teléfono; no se ha reemplazado segmento original.",
+  "limitacion_roles": "UI ADMIN comprobada con esa identidad Google: gestión y dos pestañas sin carrito. No se repitieron CRUD ni compras; no se afirma prueba API de compra ADMIN con token real.",
+  "ultimo_reporte_usuaria": "No me mandó al catálogo",
+  "google_validacion_final": "Pendiente: reproducir último intento y contrastar autenticación, navegación y API. No aprobado.",
+  "observacion_anterior": "Acceso completado: Firebase notificó identidad autenticada; catálogo y perfil ADMIN reales observados. Logout y nuevo acceso Google grabados; sin cambio de roles. Selector en español confirmado tras cambio autorizado de idioma del Samsung."
+}

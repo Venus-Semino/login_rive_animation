@@ -1,0 +1,6 @@
+{
+  "objeto": "c5e750da4017be8736f0e712f00ad24c9f0f5d87",
+  "ruta_historica": "lib/firebase_options.dart",
+  "en_remoto": true,
+  "alcance": "Objeto histórico específico consultado, sin imprimir ni guardar valores de configuración. No constituye auditoría exhaustiva de todos los refs remotos."
+}

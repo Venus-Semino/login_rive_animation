@@ -1,38 +1,60 @@
-ENTREGA U3 / HITO 2 — 1 de diciembre de 2026
+ACTUALIZACIÓN DEL ÚLTIMO INTENTO: la usuaria reporta que no llegó al catálogo. Google no se marca aprobado; las capturas anteriores se conservan como antecedente. Se necesita conectar el Samsung y comprobar etapa de autenticación y navegación. API activa ahora mediante servicio temporal venus-backend-u3 (HTTP 401 sin credenciales). Para detenerlo: systemctl --user stop venus-backend-u3.service. No se habilitó al iniciar el equipo.
 
-Archivos finales:
-- Portafolio_U3_Frontend_ENTREGA.docx: 57 páginas, índice y campos actualizados con LibreOffice; también se incluye PDF de revisión.
-- Hito_2_Demostracion_Venus_Semino.mp4: 4:28 aprox., H.264, 720x1560, 30 fps, sin audio; títulos y grabaciones reales del Galaxy A24.
-- Matriz_requisitos_evidencias.csv: requisito oficial, páginas, captura/sección, minuto y estado.
+ENTREGA U3 / HITO 2 — estado comprobado el 1 de diciembre de 2026
 
-Verificación:
-- Flutter analyze: sin incidencias. 52 pruebas Flutter aprobadas.
-- Backend: 83 casos reportados, 81 ejecutados, 2 omitidos, cero fallos. PostgreSQL temporal aislado.
-- Gemini real: respuesta HTTP 200, source=gemini y recomendaciones del catálogo PostgreSQL.
-- CRUD real desde ADMIN: producto temporal ID 19 creado, editado y eliminado.
-- Compra simulada #12: una unidad del producto temporal ID 20 por $1.50 MXN; stock inicial 3, final 2. No hubo cobro real.
-- Los once videojuegos originales permanecen exactamente iguales. El producto temporal de compra y su historial se conservan.
-- La app normal quedó instalada con sesión cerrada; PostgreSQL y Spring Boot se utilizaron en 5432/8080 con túnel USB.
-- No se modificó código fuente durante esta preparación; no se hicieron commits ni push.
+CARPETA ENTREGA_TEAMS: adjuntos preparados. AÚN FALTAN el video corregido y la captura real del bucket. No se declara la entrega totalmente cerrada.
+- Portafolio_U3_Frontend_ENTREGA.docx: 48 páginas frente a 57 originales; índice y números actualizados con Writer. Todas las imágenes únicas válidas se conservan. La captura fallida Google se sustituyó por el perfil real y se preservó el fallo en la copia original. Se eliminó un resumen idéntico repetido. Matriz detallada separada, sin duplicar la tabla en Word.
+- Enlaces_repositorios.txt: Flutter ProyectoVideojuego y Spring Boot master, comprobadas en GitHub.
+- HITO_1_CAPTURAS/02_login_error_global.png y 06_registro_cuenta_creada.png: capturas ya existentes, sin repetir las pruebas.
 
-Pendientes que no se presentan como aprobados:
-1. Google Sign-In falló en el teléfono. La configuración Android actual no contiene clientes OAuth Android/Web y la compilación no recibió GOOGLE_SERVER_CLIENT_ID. Revisar proveedor Google en Firebase, registrar SHA-1/SHA-256 de firma y obtener el google-services.json correcto. No se cambió esa configuración ni el código.
-   SHA-1 de firma observada: f98e62c3e0962241b89f6105b7a05b9393d93078.
-2. La usuaria confirmó que recibió el correo de recuperación y utilizó el enlace; ella añadirá la captura del correo. Se grabó la solicitud y su confirmación en la app.
-3. Falta captura del panel del bucket Supabase. Las imágenes públicas del bucket productos sí fueron verificadas; una URL respondió HTTP 200.
-4. Los repositorios tienen cambios locales sin publicar. El historial local Flutter cumple los mínimos de días/commits; la entrega no publica la versión ni audita todo el historial remoto de credenciales.
-5. Faltan evidencias personales de repasos y actividades extra de U3. No se inventaron resultados.
-6. La revisión presencial del 2 de diciembre queda pendiente.
-7. La comprobación adicional de compra ADMIN mediante token real no se ejecutó: la revisión automática rechazó extraer el token de preferencias privadas. Se verificaron la UI sin carrito y las pruebas de permisos existentes. Las escrituras de CLIENTE real se rechazaron con HTTP 401; no se afirma que esa comprobación devolviera 403.
-8. Voz/escáner no están implementados y son opcionales.
+GOOGLE — CONFIGURACIÓN VERIFICADA; VALIDACIÓN FINAL PENDIENTE
+Proyecto flutter-spring-venus; paquete com.example.login_rive_animation. Se aplicó el JSON actualizado suministrado por la usuaria. Antes no había clientes OAuth; ahora hay Android y Web. Consulta autenticada de Firebase: Google habilitado y Web coincidente, HTTP 200. APK instalada copiada mediante ADB y verificada con apksigner:
+SHA-1 F9:8E:62:C3:E0:96:22:41:B8:9F:61:05:B7:A0:5B:93:93:D9:30:78
+SHA-256 C3:E5:79:93:36:72:48:49:4A:2B:45:36:FB:98:5E:2D:8D:90:E1:8F:CB:AD:24:30:BE:EC:88:05:4E:4C:49:50
+Ambas huellas constan en Firebase. No se modificó configuración externa de Firebase porque ya era correcta. Si deseas contrastarla: Console > Configuración del proyecto > General > app Android > Huellas; Authentication > Método de acceso > Google. No crear otra app ni reemplazar applicationId.
+Se completó Google real en Samsung: Firebase notificó identidad, catálogo protegido, foto/correo/fecha/UID y controles ADMIN con dos pestañas sin carrito. Logout y nuevo acceso también observados. No se alteraron roles, productos ni compras. No se atribuye una comprobación API de compra ADMIN con token real ni se afirma prueba de todas las cuentas Google.
+Registro mantiene validación institucional y reglas de contraseña según evidencias previas. La rúbrica exige dominio institucional para Registro, no exige expresamente restringir Google a ese dominio; no se introdujo una restricción nueva.
+El selector nativo se comprobó en español después de cambiar el idioma principal del Samsung a es-MX con autorización expresa. También se estableció es-MX para la app.
+La API estuvo activa durante esa prueba; 401 sin credenciales y catálogo real al autenticarse. Tras la interrupción dejó de estar activa: para la revisión abrir una terminal en /home/venus/UNI/frontend-aplicaciones/PROYECTO/base y ejecutar:
+./gradlew bootRun --args='--spring.profiles.active=dev'
+Mantener la terminal abierta. PostgreSQL debe estar activo. Con el Samsung conectado ejecutar:
+adb reverse tcp:8080 tcp:8080
+No inventar ni cambiar CATALOG_ADMIN_UID para forzar resultados.
 
-Herramientas:
-- FFmpeg estaba instalado.
-- scrcpy no estaba instalado. En Arch Linux: sudo pacman -S scrcpy
-- Para instalar FFmpeg en Arch si hiciera falta: sudo pacman -S ffmpeg
-- Se usó ADB screenrecord; no se requirió scrcpy.
+VIDEO — RECUPERACIÓN PENDIENTE, SIN VOLVER A GRABAR
+La toma Google válida está en el Samsung: /sdcard/venus_u3_google_es_final.mp4.
+La transferencia se interrumpió. La copia incompleta se conserva como registros/Google_SignIn_transferencia_incompleta.mp4.parcial; no es un MP4 reproducible ni se entrega.
+Reconectar Samsung por USB, desbloquear y aceptar depuración. Copiar de nuevo:
+adb pull /sdcard/venus_u3_google_es_final.mp4 RESPALDO_ENTREGA/videos_individuales/Google_SignIn_es_toma_real.mp4
+Validar el MP4 recuperado y seleccionar los intervalos reales de acceso, catálogo y perfil, excluyendo el selector de cuentas. Sustituir solo 02:01–02:07 del recopilatorio. Se verificó que 121 y 127 segundos son fotogramas clave, permitiendo conservar sin recodificar el resto del video. El script tool/cierre_u3/reemplazar_google.py requiere definir cortes reales tras revisar la toma, no tiempos inventados.
+El recopilatorio ORIGINAL sigue en entrega_u3/Hito_2_Demostracion_Venus_Semino.mp4 y en anteriores/entrega_u3_inicio; dura 267.933333 s (4:27.933), H.264, 720x1560, 30 fps, sin audio. Conserva el fallo Google, por eso aún no se copió a ENTREGA_TEAMS como definitivo.
+Después del reemplazo: revisar corte, comprobar duración, desplazar marcas posteriores y actualizar matriz y Word. No presentar las capturas exitosas como si el MP4 viejo ya estuviera corregido.
 
-Fuente oficial consultada y guardada en registros/rubrica_oficial.html:
-https://proyecto-integrador-font-mobile-26-3.netlify.app/
+CAPTURA REAL DE SUPABASE PENDIENTE
+1. Abrir https://supabase.com/dashboard > proyecto real > Storage > Files > productos.
+2. Mostrar nombre del bucket, indicador PUBLIC/Público y imágenes existentes con nombres o miniaturas. Si Public no se ve, una segunda captura de configuración del bucket puede acreditarlo; no cambiar permisos sin consultar.
+3. No mostrar Settings > API, claves, tokens ni paneles ajenos. Una captura del catálogo no sustituye la del bucket.
+4. Guardar la imagen real como ENTREGA_TEAMS/Captura_Supabase_productos.png. Incorporar al Word y actualizar matriz después de revisarla.
 
-Los segmentos brutos y scripts de preparación quedaron fuera de la carpeta de entrega, en /tmp/venus-entrega-work, para no compartir selectores de cuentas ni tomas descartadas.
+CORREO DE RECUPERACIÓN PENDIENTE
+1. Abrir el mensaje YA recibido de Firebase en Recibidos o Spam. No repetir la solicitud ni cambiar nuevamente la contraseña.
+2. Capturar remitente, asunto, fecha y texto. Ocultar el enlace completo, oobCode, tokens y correos ajenos antes de compartir, sin alterar el resultado demostrado.
+3. Guardar en ENTREGA_TEAMS/HITO_1_CAPTURAS/Correo_recuperacion.png e incorporar al Word. La confirmación genérica de la app no acredita recepción del correo.
+
+QUÉ SUBIR EN TEAMS
+Hito 1: ambos enlaces de Enlaces_repositorios.txt; capturas 02_login_error_global.png, 06_registro_cuenta_creada.png y Correo_recuperacion.png real (pendiente). La alternativa oficial es un video móvil de máximo 1 minuto; el recopilatorio de 4:28 no cumple ese máximo para Hito 1.
+Hito 2: ambos enlaces con rama, Captura_Supabase_productos.png real y el MP4 corregido. Duración sugerida 2–3 minutos, con extensión permitida si hace falta. La guía no exige APK, ZIP del código ni PDF.
+Portafolio Unidad 3: Portafolio_U3_Frontend_ENTREGA.docx. La web oficial describe los hitos, no una rúbrica específica del portafolio: contrastar instrucciones de esa actividad en Teams. Repasos y actividades personales siguen pendientes; no se inventaron.
+No subir RESPALDO_ENTREGA, matrices, registros, APK, JSON de Firebase ni propiedades locales salvo solicitud expresa del docente.
+Fuente oficial descargada: https://proyecto-integrador-font-mobile-26-3.netlify.app/
+Fechas oficiales: Hito 1 Teams 24 nov/revisión 25 nov; Hito 2 Teams 1 dic/revisión presencial 2 dic. La revisión presencial sigue pendiente.
+
+GIT Y PUBLICACIÓN
+Ramas remotas confirmadas: Flutter ProyectoVideojuego en e02f637; Spring Boot master en 23a63f1 (agosto). Backend tiene cambios locales de imageUrl y seguridad sin publicar. Flutter cumple mínimo local de commits; no se crearon ni cambiaron fechas.
+lib/firebase_options.dart permanece en un objeto histórico confirmado en GitHub aunque hoy esté excluido. El requisito de ausencia histórica no se marca cumplido. Las claves Firebase cliente no equivalen a una clave privada; las coincidencias se documentaron sin guardar sus valores. Falta remediación autorizada y comprobar acceso del docente. No se hizo commit, push ni reescritura.
+La primera consulta de cuenta de Firebase CLI devolvió tokens en la salida de la herramienta; no se copiaron a informes ni adjuntos. Al terminar conviene ejecutar firebase logout y volver a autenticar cuando haga falta. Consultas posteriores filtraron tokens y secretos.
+
+RESPALDOS
+Originales completos: anteriores/entrega_u3_inicio. Matriz actual: Matriz_requisitos_evidencias.csv. Capturas: evidencias/. PDF de revisión: Portafolio_U3_revision.pdf. Registros: registros/.
+Videos individuales: 25 extractos identificados del recopilatorio; los brutos antiguos de /tmp/venus-entrega-work ya no estaban disponibles. No se presentan los extractos como grabaciones originales. Toma Google completa pendiente de recuperar.
+Los resultados de 52 pruebas Flutter y 81 casos ejecutados del backend proceden de registros conservados; no se repitieron pruebas aprobadas. Se compiló e instaló la configuración Google y un diagnóstico mínimo que solo registra categoría y números de error.
